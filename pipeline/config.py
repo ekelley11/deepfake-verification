@@ -14,6 +14,10 @@ SAMPLE_RATE = 16000
 # enrolled voiceprint. 0.25 is SpeechBrain's default for this model.
 VERIFY_THRESHOLD = 0.40
 
-# Spoof detection: AASIST bona fide score. 0 separated ASVspoof clips perfectly,
-# but live laptop-mic audio scores lower, so this will likely need lowering.
-SPOOF_THRESHOLD = 0.0
+# Spoof detection: AASIST bona fide score. 2.4 is halfway between our real and fake
+# ASVspoof clips. Replace it with what scripts/calibrate_detection.py gives for our mics.
+SPOOF_THRESHOLD = 2.4
+
+# Liveness: share of the phrase's words Whisper must hear. On our 9-word phrases,
+# 0.75 forgives two misheard words.
+LIVENESS_THRESHOLD = 0.75
