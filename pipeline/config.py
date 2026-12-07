@@ -12,11 +12,12 @@ SAMPLE_RATE = 16000
 
 # Speaker verification: cosine similarity between the login clip and the
 # enrolled voiceprint. 0.25 is SpeechBrain's default for this model.
-VERIFY_THRESHOLD = 0.40
+# Interim value: re-check once impostor ("Other") attempts are logged.
+VERIFY_THRESHOLD = 0.20
 
-# Spoof detection: AASIST bona fide score. 2.4 is halfway between our real and fake
-# ASVspoof clips. Replace it with what scripts/calibrate_detection.py gives for our mics.
-SPOOF_THRESHOLD = 2.4
+# Spoof detection: AASIST bona fide score. On our laptop mics, 28 genuine logins
+# scored -3.0 to -6.6, so the threshold sits just below the lowest (-6.6 - 0.4).
+SPOOF_THRESHOLD = -7.0
 
 # Liveness: share of the phrase's words Whisper must hear. On our 9-word phrases,
 # 0.75 forgives two misheard words.

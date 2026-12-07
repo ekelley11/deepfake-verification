@@ -1,0 +1,46 @@
+time,claimed_user,attempt_type,phrase,transcript,liveness,spoof_score,verify_score,decision
+2026-12-06T21:02:22,elijah,Genuine,The lazy dolphin painted five sandwiches in the kitchen.,"Lazy, dolphin painted five sandwiches in the kitchen.",pass,-4.5955,0.5559,REJECT
+2026-12-06T21:02:36,elijah,Genuine,The broken rabbit discovered twelve pencils in the stadium.,The broken rabbit discovered 12 pencils in the stadium.,pass,-3.0341,0.6684,REJECT
+2026-12-06T21:02:53,elijah,Genuine,The friendly dolphin discovered twenty lemons in the library.,The friendly dolphin discovered 20 lemons in the library.,pass,-3.9043,0.7753,REJECT
+2026-12-06T21:03:05,elijah,Genuine,The lazy crocodile discovered five baskets in the elevator.,The lazy crocodile discovered five baskets in the elevator.,pass,-3.6904,0.7717,REJECT
+2026-12-06T21:03:16,elijah,Genuine,The friendly monkey discovered seven balloons in the museum.,The friendly monkey discovered seven balloons in the museum.,pass,-3.3403,0.8064,REJECT
+2026-12-06T21:03:49,wellborn,Genuine,The friendly kangaroo borrowed eleven sandwiches in the forest.,The friendly kangaroo borrowed 11 sandwiches in the forest.,pass,-3.4232,0.1225,REJECT
+2026-12-06T21:04:04,wellborn,Genuine,The gentle buffalo painted eleven hammers in the castle.,The gentle buffalo painted 11 hammers in the castle.,pass,-4.0186,0.1027,REJECT
+2026-12-06T21:05:34,wellborn,Genuine,The hungry kangaroo painted three bottles in the market.,The hungry kangaroo painted three bottles in the market.,pass,-5.8989,0.2989,REJECT
+2026-12-06T21:05:46,wellborn,Genuine,The golden donkey discovered six baskets in the elevator.,The Golden Gonky discovered six baskets in the elevator.,pass,-5.5796,0.3088,REJECT
+2026-12-06T21:05:58,wellborn,Genuine,The lazy buffalo collected eleven sandwiches in the stadium.,The lazy buffalo collected 11 sandwiches in the stadium.,pass,-3.733,0.4081,REJECT
+2026-12-06T21:06:11,wellborn,Genuine,The purple crocodile returned twenty bottles in the forest.,The purple crocodile returned 20 bottles in the forest.,pass,-5.4209,0.27,REJECT
+2026-12-06T21:06:23,wellborn,Genuine,The friendly crocodile discovered twelve pencils in the library.,The friendly crocodile discovered 12 pencils in the elevator.,pass,-4.435,0.2806,REJECT
+2026-12-06T21:06:40,lukas,Genuine,The broken tiger returned five sandwiches in the forest.,The broken tiger returned five sandwiches in the forest.,pass,-4.4883,0.0724,REJECT
+2026-12-06T21:06:52,lukas,Genuine,The silver lizard borrowed three bottles in the museum.,The silver lizard borrowed three bottles in the museum.,pass,-4.8796,0.1041,REJECT
+2026-12-06T21:07:24,lukas,Genuine,The silver kangaroo painted three buttons in the museum.,The silver kangaroo painted three buttons in the museum.,pass,-3.9278,0.5199,REJECT
+2026-12-06T21:07:35,lukas,Genuine,The golden chicken collected seven lemons in the elevator.,The Goldman Chicken collected seven lemons in the elevator.,pass,-4.287,0.4939,REJECT
+2026-12-06T21:07:46,lukas,Genuine,The hungry rabbit counted twenty bottles in the castle.,The hungry rabbit counted 20 vaudels in the castle.,pass,-4.301,0.5444,REJECT
+2026-12-06T21:07:58,lukas,Genuine,The purple elephant delivered eleven blankets in the village.,The purple elephant delivered 11 blankets in the village.,pass,-5.6454,0.4253,REJECT
+2026-12-06T21:08:14,roy,Genuine,The hungry dolphin returned five pumpkins in the hospital.,The hungry dolphin returns five pumpkins in the hospital.,pass,-4.8872,0.0891,REJECT
+2026-12-06T21:08:25,roy,Genuine,The friendly donkey painted nine hammers in the garden.,The friendly donkey painted nine hammers and carton.,fail,-4.0032,0.1867,REJECT
+2026-12-06T21:08:43,roy,Genuine,The happy crocodile painted seven buttons in the castle.,The happy cracker dial painted seven buns in the castle.,fail,-4.9904,0.5076,REJECT
+2026-12-06T21:08:56,roy,Genuine,The silver rabbit counted twenty pumpkins in the village.,The silver rabbit counted 20 pumpkins in the village.,pass,-6.5548,0.5738,REJECT
+2026-12-06T21:09:09,roy,Genuine,The golden crocodile carried twelve candles in the castle.,The Golden Crocodile carry 11 canals in the castle.,fail,-6.1492,0.5983,REJECT
+2026-12-06T21:09:23,roy,Genuine,The angry tiger delivered six pencils in the hospital.,The angry tiger delivered six pencils in the hospital.,pass,-4.2872,0.6037,REJECT
+2026-12-06T21:09:34,roy,Genuine,The hungry kangaroo painted nine blankets in the museum.,The hungry kangaroo painted nine blankets in the museum.,pass,-3.7346,0.5394,REJECT
+2026-12-06T21:09:48,elijah,Genuine,The famous elephant borrowed six candles in the library.,The famous elephant borrowed six candles in the library.,pass,-6.3875,0.1463,REJECT
+2026-12-06T21:09:59,elijah,Genuine,The happy rabbit collected three bottles in the village.,The Happy Rabbit collected three bottles in the village.,pass,-5.8087,0.2022,REJECT
+2026-12-06T21:13:03,elijah,Genuine,The angry octopus carried twenty balloons in the market.,The angry octopus carried 20 balloons in the market.,pass,-5.0399,0.5719,REJECT
+2026-12-06T21:15:40,elijah,Genuine,The golden lizard returned five pumpkins in the museum.,The Golden Lizard returned five pumpkins in the museum.,pass,-3.1578,0.7088,ACCEPT
+2026-12-06T21:15:56,wellborn,Genuine,The angry rabbit discovered three bottles in the elevator.,The angry rabbit discovered three bottles in the elevator.,pass,-5.4207,0.2581,ACCEPT
+2026-12-06T21:16:15,roy,Genuine,The gentle buffalo carried eleven pumpkins in the village.,The gentle buffalo carried 11 pumpkins in the village.,pass,-5.4077,0.5704,ACCEPT
+2026-12-06T21:16:38,lukas,Genuine,The famous monkey returned six buttons in the hospital.,The famous monkey returned six buttons in the hospital.,pass,-4.5988,0.5723,ACCEPT
+2026-12-06T21:17:04,lukas,Genuine,The lazy buffalo borrowed seven bottles in the hospital.,The lazy buffalo borrowed seven bottles in the hospital.,pass,-4.9163,0.1563,ACCEPT
+2026-12-06T21:17:24,lukas,Genuine,The broken elephant borrowed six bottles in the castle.,The broken elephant borrowed six bottles in the castle.,pass,-4.7028,0.0843,ACCEPT
+2026-12-06T21:17:40,lukas,Genuine,The golden kangaroo borrowed twelve baskets in the elevator.,The Golden Kangaroo borrowed 12 bottles in the elevator.,pass,-5.6988,0.1063,ACCEPT
+2026-12-06T21:18:53,elijah,Genuine,The happy monkey borrowed seven pencils in the stadium.,The Happy Monkey borrowed seven pencils in the stadium.,pass,-2.1378,0.6415,ACCEPT
+2026-12-06T21:19:08,lukas,Genuine,The broken octopus delivered three baskets in the airport.,The broken octopus delivered three baskets in the airport.,pass,-4.2408,0.097,REJECT
+2026-12-06T21:20:47,elijah,L1 Replay,The broken rabbit borrowed twelve sandwiches in the market.,A broken rabbit borrowed 12 sandwiches in the market.,pass,0.6275,0.4592,ACCEPT
+2026-12-06T21:21:35,elijah,L1 Replay,The friendly tiger collected six baskets in the kitchen.,The friendly tiger collected six baskets in the kitchen.,pass,-3.4592,0.4129,ACCEPT
+2026-12-06T21:22:09,elijah,L1 Replay,The famous lizard counted twelve pencils in the museum.,The famous lizard counted 12 pencils in the museum.,pass,-3.0871,0.4575,ACCEPT
+2026-12-06T21:23:19,wellborn,L2 AI clone,The happy lizard delivered five buttons in the garden.,I am excited to spend time with friends and family over Christmas break. I am going to eat food and have fun.,fail,-3.9206,0.21,REJECT
+2026-12-06T21:28:36,wellborn,L2 AI clone,The broken chicken painted eleven baskets in the castle.,the broken chicken painted 11 baskets in the castle.,pass,-5.02,0.2354,ACCEPT
+2026-12-06T21:30:09,elijah,L1 Replay,The hungry chicken collected five pumpkins in the hospital.,The hungry chicken collected five pumpkins in the hospital.,pass,-4.132,0.5113,ACCEPT
+2026-12-06T21:30:54,roy,Genuine,The angry rabbit returned five hammers in the village.,The angry Robert returned five hammers in the village.,pass,-4.9667,0.5843,ACCEPT
+2026-12-06T21:32:11,lukas,Other,The silver buffalo returned seven pumpkins in the forest.,The silver buffalo returns seven pumpkins in the forest.,pass,-5.1507,0.1224,REJECT
