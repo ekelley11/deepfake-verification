@@ -192,3 +192,7 @@ consent_signed/
 # Downloaded models and third-party code (re-fetched per README)
 pretrained_models/
 detection/aasist/
+
+# Saved voiceprints (biometric data) stay local
+enrollments/
+

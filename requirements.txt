@@ -9,3 +9,8 @@ huggingface_hub==0.25.2
 librosa==0.10.2.post1
 soundfile==0.12.1
 numpy<2
+# Web app. gradio 5.14 is the newest that accepts huggingface_hub 0.25;
+# it breaks with pydantic >= 2.11, so pydantic/fastapi are pinned too.
+gradio==5.14.0
+pydantic==2.10.6
+fastapi==0.115.12
