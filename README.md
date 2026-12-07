@@ -36,6 +36,25 @@ Then fetch the AASIST code and pretrained weights (one time):
 git clone https://github.com/clovaai/aasist.git detection/aasist
 ```
 
+## Run the app (VoiceGate prototype)
+
+```bash
+.venv\Scripts\python app.py
+```
+
+Then open http://127.0.0.1:7860. **Enroll** saves a voiceprint from 3 clips; **Log in**
+shows a random phrase, then runs liveness → spoof detection (AASIST) → speaker
+verification (ECAPA-TDNN) and shows every score. Each login attempt is logged to
+`experiments/login_log.csv` (label attack attempts under *Test mode*).
+
+| File | Owner | Status |
+|---|---|---|
+| `app.py` | Elijah | Done |
+| `pipeline/enroll.py`, `pipeline/verify.py` | Lukas | Working baseline; calibrate `VERIFY_THRESHOLD` |
+| `pipeline/detect.py` | Wellborn | Working baseline; calibrate `SPOOF_THRESHOLD` |
+| `pipeline/liveness.py` | Wellborn | **TODO:** implement `check_phrase()` with Whisper |
+| `pipeline/config.py` | Lukas + Wellborn | Thresholds live here |
+
 ## Inference tests
 
 ```bash
