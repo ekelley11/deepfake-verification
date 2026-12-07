@@ -51,9 +51,15 @@ verification (ECAPA-TDNN) and shows every score. Each login attempt is logged to
 |---|---|---|
 | `app.py` | Elijah | Done |
 | `pipeline/enroll.py`, `pipeline/verify.py` | Lukas | Working baseline; calibrate `VERIFY_THRESHOLD` |
-| `pipeline/detect.py` | Wellborn | Working baseline; calibrate `SPOOF_THRESHOLD` |
-| `pipeline/liveness.py` | Wellborn | **TODO:** implement `check_phrase()` with Whisper |
+| `pipeline/detect.py` | Wellborn | Done; calibrate `SPOOF_THRESHOLD` (below) |
+| `pipeline/liveness.py` | Wellborn | Done |
 | `pipeline/config.py` | Lukas + Wellborn | Thresholds live here |
+
+To get `SPOOF_THRESHOLD` from the team's recordings (the originals, not `data/processed`):
+
+```bash
+.venv\Scripts\python scripts/calibrate_detection.py data/raw data/attacks
+```
 
 ## Inference tests
 
@@ -70,6 +76,7 @@ verification (ECAPA-TDNN) and shows every score. Each login attempt is logged to
 | Speaker verification | ECAPA-TDNN (`speechbrain/spkrec-ecapa-voxceleb`) | Desplanques, Thienpondt, Demuynck. *ECAPA-TDNN: Emphasized Channel Attention, Propagation and Aggregation in TDNN Based Speaker Verification.* Interspeech 2020. |
 | Toolkit | SpeechBrain | Ravanelli et al. *SpeechBrain: A General-Purpose Speech Toolkit.* arXiv:2106.04624, 2021. |
 | Spoof detection | AASIST (pretrained on ASVspoof 2019 LA) | Jung et al. *AASIST: Audio Anti-Spoofing using Integrated Spectro-Temporal Graph Attention Networks.* ICASSP 2022. |
+| Liveness (speech to text) | Whisper (`base.en`) | Radford, Kim, Xu, Brockman, McLeavey, Sutskever. *Robust Speech Recognition via Large-Scale Weak Supervision.* ICML 2023. |
 | Benchmark data | ASVspoof 2019 Logical Access | Wang et al. *ASVspoof 2019: A large-scale public database of synthesized, converted and replayed speech.* Computer Speech & Language, 2020. |
 
 ## Labor division

@@ -14,7 +14,7 @@ from pathlib import Path
 
 import gradio as gr
 
-from pipeline import detect, verify
+from pipeline import detect, liveness, verify
 from pipeline.config import LOG_FILE, SAMPLE_RATE, SPOOF_THRESHOLD, VERIFY_THRESHOLD
 from pipeline.enroll import clean_name, enroll, enrolled_users, load_voiceprint
 from pipeline.liveness import check_phrase, random_phrase
@@ -50,7 +50,7 @@ def phrase_html(phrase: str) -> str:
     return (
         "<div class='vg-challenge'><div class='vg-kicker'>Say this phrase</div>"
         f"<div class='vg-phrase'>“{html.escape(phrase)}”</div>"
-        "<div class='vg-hint'>A new phrase is issued after every attempt, so old recordings can't be reused.</div></div>"
+        "<div class='vg-hint'>Press record, wait one second, then read it out loud. A new phrase is issued after every attempt, so old recordings can't be reused.</div></div>"
     )
 
 
@@ -139,7 +139,7 @@ def do_login(user, audio, phrase, attempt_type):
         live_card = check_card("Liveness", "pending", "Not active", "Whisper phrase check is still in progress.")
 
     # 2. Spoof detection
-    s = detect.spoof_score(wav)
+    s = detect.spoof_score(audio)  # the original file: AASIST needs the silence that load_clip trims
     spoof_ok = s >= SPOOF_THRESHOLD
     spoof_card = check_card(
         "Deepfake detection", "pass" if spoof_ok else "fail", f"{s:+.2f}",
@@ -363,7 +363,8 @@ with gr.Blocks(theme=theme, css=CSS, js=FORCE_LIGHT, title="VoiceGate") as demo:
 
 
 if __name__ == "__main__":
-    print("Loading models (first run downloads ECAPA-TDNN)...")
+    print("Loading models (first run downloads ECAPA-TDNN and Whisper)...")
     verify.warm_up()
     detect.warm_up()
+    liveness.warm_up()
     demo.launch(server_name="127.0.0.1", server_port=7860)
