@@ -12,7 +12,7 @@ SAMPLE_RATE = 16000
 
 # Speaker verification: cosine similarity between the login clip and the
 # enrolled voiceprint. 0.25 is SpeechBrain's default for this model.
-VERIFY_THRESHOLD = 0.25
+VERIFY_THRESHOLD = 0.40
 
 # Spoof detection: AASIST bona fide score. 0 separated ASVspoof clips perfectly,
 # but live laptop-mic audio scores lower, so this will likely need lowering.
