@@ -20,7 +20,7 @@ from pipeline.enroll import clean_name, enroll, enrolled_users, load_voiceprint
 from pipeline.liveness import check_phrase, random_phrase
 from preprocessing.preprocess import preprocess
 
-GREEN, GREEN_2, GOLD = "#154734", "#1d5a40", "#FFB81C"
+PAPER, INK, BLUE = "#f7f6f1", "#1a1a19", "#2f2be0"
 ATTEMPT_TYPES = ["Genuine", "L1 Replay", "L2 AI clone", "Other"]
 MIN_SECONDS = 1.5
 
@@ -192,99 +192,146 @@ def do_login(user, audio, phrase, attempt_type):
 
 
 # ---------------------------------------------------------------- styling
-green = gr.themes.Color(
-    c50="#eef5f1", c100="#d6e7dd", c200="#aecfbb", c300="#7fb294", c400="#4f9170", c500="#2a6e4f",
-    c600="#1d5a40", c700="#154734", c800="#10382a", c900="#0b2a1f", c950="#071c14", name="baylor_green",
+# Editorial lab look: off-white paper, near-black ink, Besley headlines, Inter text,
+# black pill buttons, and a blue-to-yellow line-art waveform as the one splash of color.
+gray = gr.themes.Color(
+    c50="#fafaf7", c100="#f4f3ee", c200="#e8e6df", c300="#d6d4cb", c400="#b3b1a8", c500="#8c8a82",
+    c600="#6b6963", c700="#4f4e49", c800="#34332f", c900="#1f1f1d", c950="#121211", name="paper",
 )
 theme = gr.themes.Base(
-    primary_hue=green, neutral_hue=gr.themes.colors.gray,
+    primary_hue=gray, neutral_hue=gray,
     font=[gr.themes.GoogleFont("Inter"), "system-ui", "sans-serif"],
+    font_mono=[gr.themes.GoogleFont("JetBrains Mono"), "ui-monospace", "monospace"],
     radius_size=gr.themes.sizes.radius_lg,
 ).set(
-    body_background_fill="#f5f7f6",
+    body_background_fill=PAPER,
+    body_text_color=INK,
+    body_text_color_subdued="#5f5e58",
+    background_fill_primary="#ffffff",
+    background_fill_secondary="#f4f3ee",
     block_background_fill="#ffffff",
-    block_border_color="#e1e8e4",
-    block_shadow="0 1px 2px rgba(16,56,42,0.04)",
-    block_label_text_color="#3d5247",
-    block_title_text_color="#13241c",
-    button_primary_background_fill=GREEN,
-    button_primary_background_fill_hover=GREEN_2,
+    block_border_color="#e4e2da",
+    block_border_width="1px",
+    block_radius="18px",
+    block_shadow="none",
+    block_label_background_fill="#f4f3ee",
+    block_label_text_color="#4f4e49",
+    block_title_text_color=INK,
+    input_background_fill="#fafaf7",
+    input_border_color="#e4e2da",
+    input_border_color_focus=INK,
+    input_placeholder_color="#8c8a82",
+    border_color_primary="#e4e2da",
+    border_color_accent=INK,
+    button_large_radius="999px",
+    button_small_radius="999px",
+    button_primary_background_fill=INK,
+    button_primary_background_fill_hover="#3a3936",
     button_primary_text_color="#ffffff",
+    button_primary_border_color=INK,
     button_secondary_background_fill="#ffffff",
-    button_secondary_background_fill_hover="#eef5f1",
-    button_secondary_text_color=GREEN,
-    button_secondary_border_color=GREEN,
-    input_border_color_focus=GREEN,
-    color_accent=GREEN,
-    color_accent_soft="#eef5f1",
+    button_secondary_background_fill_hover="#f4f3ee",
+    button_secondary_text_color=INK,
+    button_secondary_border_color="#d6d4cb",
+    checkbox_background_color_selected=INK,
+    checkbox_border_color_selected=INK,
+    checkbox_label_background_fill_selected="#f4f3ee",
+    color_accent=INK,
+    color_accent_soft="#f4f3ee",
+    loader_color=BLUE,
 )
 
 CSS = f"""
-:root {{ --g:{GREEN}; --g2:{GREEN_2}; --gold:{GOLD}; --ink:#13241c; --muted:#5b6b63; --line:#e1e8e4; }}
-.gradio-container {{ max-width: 1120px !important; margin: 0 auto !important; }}
+@import url('https://fonts.googleapis.com/css2?family=Besley:ital,wght@0,400;0,500;1,400&display=swap');
+:root {{ --paper:{PAPER}; --ink:{INK}; --blue:{BLUE}; --muted:#5f5e58; --line:#e4e2da; --red:#c2410c;
+  --serif:"Besley", Georgia, serif; --ease:cubic-bezier(.16,1,.3,1); }}
+.gradio-container {{ max-width: 1140px !important; margin: 0 auto !important; padding: 24px 32px 56px !important; color: var(--ink); caret-color: var(--blue); }}
 footer {{ display: none !important; }}
+::selection {{ background: rgba(47,43,224,0.18); }}
+.gradio-container :focus-visible {{ outline: 2px solid var(--blue) !important; outline-offset: 2px; }}
+.gradio-container button {{ transition: background-color .2s var(--ease), border-color .2s var(--ease); }}
 
-.vg-header {{ background: var(--g); border-radius: 18px; padding: 26px 30px; display: flex;
-  align-items: center; gap: 18px; border-bottom: 4px solid var(--gold); }}
-.vg-logo {{ width: 52px; height: 52px; border-radius: 14px; background: rgba(255,255,255,0.1);
-  display: grid; place-items: center; flex-shrink: 0; }}
-.vg-header h1 {{ color: #fff !important; font-size: 26px !important; font-weight: 700 !important;
-  margin: 0 !important; letter-spacing: -0.01em; }}
-.vg-header p {{ color: rgba(255,255,255,0.78) !important; margin: 4px 0 0 !important; font-size: 14px; }}
-.vg-badge {{ margin-left: auto; background: var(--gold); color: var(--g); font-weight: 700;
-  font-size: 11px; letter-spacing: 0.08em; padding: 6px 10px; border-radius: 999px; }}
+/* header */
+.vg-nav {{ display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 17px; letter-spacing: -0.01em; }}
+.vg-badge {{ margin-left: auto; font-size: 13px; font-weight: 500; color: var(--ink); border: 1px solid #d6d4cb;
+  background: #fff; padding: 6px 14px; border-radius: 999px; }}
+.vg-hero {{ display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px; align-items: end; margin: 44px 0 8px; }}
+.vg-hero h1 {{ font-family: var(--serif) !important; font-weight: 400 !important; font-size: clamp(40px, 5.4vw, 64px) !important;
+  line-height: 1.02 !important; letter-spacing: -0.035em !important; margin: 0 !important; color: var(--ink) !important; }}
+.vg-hero h1 em {{ font-style: italic; }}
+.vg-hero p {{ color: var(--muted) !important; font-size: 17px; line-height: 1.5; margin: 14px 0 0 !important; max-width: 46ch; }}
+.vg-art {{ width: 100%; height: 120px; display: block; }}
 
-.vg-tabs button[role="tab"] {{ font-weight: 600 !important; font-size: 15px !important; }}
-.vg-tabs button[role="tab"][aria-selected="true"], .vg-tabs button.selected {{
-  color: var(--g) !important; border-color: var(--gold) !important; }}
+/* tabs */
+.vg-tabs {{ margin-top: 36px !important; }}
+.vg-tabs button[role="tab"] {{ font-weight: 500 !important; font-size: 16px !important; color: var(--muted) !important; }}
+.vg-tabs button[role="tab"][aria-selected="true"], .vg-tabs button.selected {{ color: var(--ink) !important; }}
+.vg-tabs button.selected::after, .vg-tabs button[aria-selected="true"]::after {{ background: var(--ink) !important; }}
 
-.vg-section-title {{ font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
-  color: var(--g); margin: 4px 0 2px; }}
-.vg-help {{ color: var(--muted); font-size: 14px; line-height: 1.5; margin: 0; }}
+.vg-section-title {{ font-family: var(--serif); font-weight: 400; font-size: 30px; line-height: 1.1;
+  letter-spacing: -0.025em; color: var(--ink); margin: 12px 0 8px; }}
+.vg-help {{ color: var(--muted); font-size: 15px; line-height: 1.6; margin: 0; max-width: 60ch; }}
 
-.vg-challenge {{ background: #fff; border: 1px solid var(--line); border-left: 5px solid var(--gold);
-  border-radius: 14px; padding: 18px 20px; }}
-.vg-kicker {{ font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }}
-.vg-phrase {{ font-size: 28px; font-weight: 700; color: var(--g); margin: 6px 0 4px; letter-spacing: -0.01em; }}
-.vg-hint {{ font-size: 13px; color: var(--muted); }}
+/* challenge */
+.vg-challenge {{ background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 22px 24px; }}
+.vg-kicker {{ display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }}
+.vg-kicker::before {{ content: ""; width: 22px; height: 1px; background: #b3b1a8; }}
+.vg-phrase {{ font-family: var(--serif); font-size: clamp(30px, 3.4vw, 42px); line-height: 1.1; letter-spacing: -0.03em;
+  color: var(--ink); margin: 12px 0 10px; }}
+.vg-hint {{ font-size: 14px; line-height: 1.55; color: var(--muted); }}
 
 .vg-chips {{ display: flex; flex-wrap: wrap; gap: 8px; }}
-.vg-chip {{ background: #eef5f1; color: var(--g); border: 1px solid #d6e7dd; border-radius: 999px;
-  padding: 5px 12px; font-size: 14px; font-weight: 600; }}
-.vg-empty, .vg-placeholder {{ color: var(--muted); font-size: 14px; }}
-.vg-placeholder {{ border: 1.5px dashed #cfdad4; border-radius: 14px; padding: 36px 20px; text-align: center; background: #fbfcfb; }}
+.vg-chip {{ background: #fff; color: var(--ink); border: 1px solid #d6d4cb; border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 500; }}
+.vg-empty {{ color: var(--muted); font-size: 15px; }}
+.vg-placeholder {{ color: var(--muted); font-size: 15px; line-height: 1.6; border: 1px dashed #c9c7be; border-radius: 20px;
+  padding: 44px 24px; text-align: center; background: transparent; }}
+.vg-placeholder b {{ color: var(--ink); font-weight: 500; }}
 
-.vg-notice {{ border-radius: 12px; padding: 14px 16px; font-size: 14px; line-height: 1.5; border: 1px solid; }}
-.vg-notice.good {{ background: #eef5f1; border-color: #aecfbb; color: var(--g); }}
-.vg-notice.warn {{ background: #fff7e0; border-color: #f5d48a; color: #6b4a00; }}
-.vg-notice.bad  {{ background: #fdeeee; border-color: #f1b8b4; color: #8a1c12; }}
+.vg-notice {{ border-radius: 16px; padding: 14px 16px; font-size: 14px; line-height: 1.55; border: 1px solid; }}
+.vg-notice.good {{ background: #fff; border-color: #d6d4cb; color: var(--ink); }}
+.vg-notice.warn {{ background: #fdf6e3; border-color: #ecd9a4; color: #6a4b0c; }}
+.vg-notice.bad  {{ background: #fcefe9; border-color: #f0c4b2; color: #8a2c0d; }}
 
-.vg-decision {{ border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }}
-.vg-decision.accept {{ background: var(--g); border-bottom: 4px solid var(--gold); }}
+/* decision */
+.vg-decision {{ border-radius: 20px; padding: 22px 24px; margin-bottom: 12px; animation: vg-in .55s var(--ease) both; }}
+.vg-decision.accept {{ background: var(--ink); }}
 .vg-decision.accept, .vg-decision.accept * {{ color: #fff !important; }}
-.vg-decision.reject {{ background: #fdeeee; border: 1px solid #f1b8b4; }}
-.vg-decision.reject, .vg-decision.reject * {{ color: #8a1c12 !important; }}
-.vg-secondary {{ border: 1.5px solid var(--g) !important; color: var(--g) !important; background: #fff !important; }}
-.vg-secondary:hover {{ background: #eef5f1 !important; }}
-.vg-decision-title {{ font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }}
-.vg-decision-sub {{ font-size: 14px; margin-top: 4px; opacity: 0.92; }}
-.vg-muted {{ opacity: 0.75; }}
+.vg-decision.accept::after {{ content: ""; display: block; height: 4px; border-radius: 999px; margin-top: 18px;
+  background: linear-gradient(90deg, #2f2be0, #7b3fe4 30%, #d63ea6 55%, #f07b3f 78%, #f5c84b); }}
+.vg-decision.reject {{ background: #fcefe9; border: 1px solid #f0c4b2; }}
+.vg-decision.reject, .vg-decision.reject * {{ color: #8a2c0d !important; }}
+.vg-decision-title {{ font-family: var(--serif); font-size: clamp(30px, 3.2vw, 40px); line-height: 1.05; letter-spacing: -0.03em; }}
+.vg-decision-sub {{ font-size: 15px; line-height: 1.5; margin-top: 8px; }}
+.vg-muted {{ opacity: 0.8; }}
+.vg-secondary {{ border: 1px solid #d6d4cb !important; color: var(--ink) !important; background: #fff !important; }}
+.vg-secondary:hover {{ background: #f4f3ee !important; }}
 
+/* checks */
 .vg-checks {{ display: grid; grid-template-columns: 1fr; gap: 10px; }}
-.vg-card {{ background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }}
+.vg-card {{ background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; }}
 .vg-card-top {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; }}
-.vg-card-title {{ font-size: 13px; font-weight: 700; color: var(--ink); }}
-.vg-pill {{ font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; letter-spacing: 0.03em; }}
-.vg-pill.pass {{ background: #e3f1e8; color: var(--g); }}
-.vg-pill.fail {{ background: #fdeeee; color: #8a1c12; }}
-.vg-pill.pending {{ background: #fff4d6; color: #7a5300; }}
-.vg-score {{ font-size: 26px; font-weight: 700; color: var(--ink); margin: 8px 0 8px; font-variant-numeric: tabular-nums; }}
-.vg-detail {{ font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.4; }}
-.vg-bar {{ position: relative; height: 8px; background: #e8eeea; border-radius: 999px; }}
-.vg-fill {{ height: 100%; border-radius: 999px; }}
-.vg-fill.ok {{ background: var(--g); }}
-.vg-fill.bad {{ background: #c4473c; }}
-.vg-mark {{ position: absolute; top: -4px; width: 3px; height: 16px; background: var(--gold); border-radius: 2px; transform: translateX(-1px); }}
+.vg-card-title {{ font-size: 14px; font-weight: 500; color: var(--ink); }}
+.vg-pill {{ font-size: 12px; font-weight: 500; padding: 4px 11px; border-radius: 999px; border: 1px solid; }}
+.vg-pill.pass {{ color: var(--ink); border-color: #d6d4cb; background: #f4f3ee; }}
+.vg-pill.fail {{ color: #8a2c0d; border-color: #f0c4b2; background: #fcefe9; }}
+.vg-pill.pending {{ color: #6a4b0c; border-color: #ecd9a4; background: #fdf6e3; }}
+.vg-score {{ font-family: var(--serif); font-size: 34px; letter-spacing: -0.02em; color: var(--ink); margin: 6px 0 10px;
+  font-variant-numeric: tabular-nums lining-nums; }}
+.vg-detail {{ font-size: 12.5px; color: var(--muted); margin-top: 10px; line-height: 1.45; }}
+.vg-bar {{ position: relative; height: 8px; background: #efeee8; border-radius: 999px; }}
+.vg-fill {{ height: 100%; border-radius: 999px; transform-origin: left; animation: vg-fill .9s var(--ease) both; }}
+.vg-fill.ok {{ background: linear-gradient(90deg, #2f2be0, #7b3fe4 45%, #d63ea6); }}
+.vg-fill.bad {{ background: var(--red); }}
+.vg-mark {{ position: absolute; top: -5px; width: 2px; height: 18px; background: var(--ink); border-radius: 2px; transform: translateX(-1px); }}
+
+@keyframes vg-in {{ from {{ transform: translateY(8px); clip-path: inset(0 0 18% 0 round 20px); }} }}
+@keyframes vg-fill {{ from {{ transform: scaleX(0.03); }} }}
+@media (prefers-reduced-motion: reduce) {{ .vg-decision, .vg-fill {{ animation: none; }} }}
+@media (max-width: 760px) {{
+  .gradio-container {{ padding: 16px 14px 40px !important; }}
+  .vg-hero {{ grid-template-columns: 1fr; margin-top: 28px; gap: 18px; }}
+  .vg-art {{ height: 80px; }}
+}}
 """
 
 # Gradio follows the OS dark mode by default; keep the brand look consistent.
@@ -298,18 +345,37 @@ FORCE_LIGHT = """
 }
 """
 
-LOGO = f"""<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="{GOLD}" stroke-width="2.2"
- stroke-linecap="round"><path d="M3 10v4M7 7v10M11 4v16M15 8v8M19 11v2"/></svg>"""
+
+def _waveform_art(n: int = 64) -> str:
+    """Thin vertical bars shaped like a voice envelope, in a blue-to-yellow gradient."""
+    import math
+    bars = []
+    for i in range(n):
+        t = i / (n - 1)
+        h = 0.18 + 0.82 * abs(math.sin(t * math.pi * 2.6 + 0.4)) * (0.55 + 0.45 * math.sin(t * math.pi))
+        bh = 100 * h
+        bars.append(f'<rect x="{i * 10 + 3}" y="{(100 - bh) / 2:.1f}" width="3.2" height="{bh:.1f}" rx="1.6"/>')
+    return (f'<svg class="vg-art" viewBox="0 0 {n * 10} 100" preserveAspectRatio="none" aria-hidden="true">'
+            f'<defs><linearGradient id="vgg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="{n * 10}" y2="0"><stop offset="0" stop-color="#1f1f1d"/>'
+            '<stop offset=".18" stop-color="#2f2be0"/><stop offset=".42" stop-color="#7b3fe4"/>'
+            '<stop offset=".62" stop-color="#d63ea6"/><stop offset=".82" stop-color="#f07b3f"/>'
+            '<stop offset="1" stop-color="#f5c84b"/></linearGradient></defs>'
+            f'<g fill="url(#vgg)">{"".join(bars)}</g></svg>')
+
+
+LOGO = f"""<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{INK}" stroke-width="1.8"
+ stroke-linecap="round" aria-hidden="true"><path d="M3 9v6M6.5 6v12M10 3v18M13.5 7v10M17 5v14M20.5 10v4"/></svg>"""
 
 HEADER = f"""
-<div class="vg-header">
-  <div class="vg-logo">{LOGO}</div>
-  <div><h1>VoiceGate</h1><p>Deepfake-resistant voice login · liveness + spoof detection + speaker verification</p></div>
-  <div class="vg-badge">PROTOTYPE</div>
+<div class="vg-nav">{LOGO}<span>VoiceGate</span><span class="vg-badge">Prototype</span></div>
+<div class="vg-hero">
+  <div><h1>Voice login that knows a <em>real</em> voice.</h1>
+  <p>Deepfake-resistant voice login · liveness + spoof detection + speaker verification</p></div>
+  {_waveform_art()}
 </div>
 """
 
-WAVE = gr.WaveformOptions(waveform_color="#aecfbb", waveform_progress_color=GREEN)
+WAVE = gr.WaveformOptions(waveform_color="#c9c7be", waveform_progress_color=INK)
 
 
 def audio_input(label: str) -> gr.Audio:
