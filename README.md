@@ -1,22 +1,29 @@
-# Deepfake-Resistant Voice Verification
+# VoiceGate: Deepfake-Resistant Voice Verification
 
-A voice-based identity system that answers two questions for every login attempt:
+A voice login web app. Every login attempt must pass three checks:
 
-1. **Verification:** is this the enrolled speaker? (ECAPA-TDNN via SpeechBrain)
-2. **Spoof detection:** is this real human speech or AI-generated / replayed? (AASIST)
+1. **Liveness:** did the person say the random sentence shown on screen? (Whisper)
+2. **Deepfake / spoof detection:** is this real human speech, not AI-generated? (AASIST)
+3. **Speaker verification:** is this the enrolled person? (ECAPA-TDNN via SpeechBrain)
 
-Access is granted only if the speaker matches **and** the audio is judged bona fide.
+Access is granted only if all three pass, and the app shows every score and threshold.
 
 ## Repository layout
 
 ```
-verification/    Speaker verification (ECAPA-TDNN) inference test
-detection/       Spoof / deepfake detection (AASIST) inference test
+app.py           The web app (Gradio): Enroll and Log in tabs
+pipeline/        The checks: enroll.py, verify.py, detect.py, liveness.py, config.py (thresholds)
+scripts/         calibrate.py, calibrate_detection.py (pick thresholds), analyze_results.py (attack evaluation)
+experiments/     login_log.csv (scores of every attempt), results.md, score_chart.png
 preprocessing/   Audio preprocessing: mono, 16 kHz resample, silence trim, normalize
-webapp/          Enrollment + verification web interface (in progress)
-docs/            Consent form template, report material
-data/            Local audio only. Never committed (see .gitignore)
+verification/    Stand-alone ECAPA-TDNN inference test
+detection/       Stand-alone AASIST inference test (+ the cloned AASIST repo, not committed)
+docs/            Consent form template
+data/            Local audio only, never committed
 ```
+
+**No raw biometric data is in this repository.** Recordings, voiceprints (`enrollments/`)
+and saved login audio (`experiments/audio/`) are gitignored and stay on the demo laptop.
 
 ## Setup (Windows, Python 3.11)
 
@@ -42,24 +49,78 @@ git clone https://github.com/clovaai/aasist.git detection/aasist
 .venv\Scripts\python app.py
 ```
 
-Then open http://127.0.0.1:7860. **Enroll** saves a voiceprint from 3 clips; **Log in**
-shows a random phrase, then runs liveness → spoof detection (AASIST) → speaker
-verification (ECAPA-TDNN) and shows every score. Each login attempt is logged to
-`experiments/login_log.csv` (label attack attempts under *Test mode*).
+Then open http://127.0.0.1:7860 (first start takes about a minute while the models load).
 
-| File | Owner | Status |
-|---|---|---|
-| `app.py` | Elijah | Done |
-| `pipeline/enroll.py`, `pipeline/verify.py` | Lukas | Working baseline; calibrate `VERIFY_THRESHOLD` |
-| `pipeline/detect.py` | Wellborn | Done; calibrate `SPOOF_THRESHOLD` (below) |
-| `pipeline/liveness.py` | Wellborn | Done |
-| `pipeline/config.py` | Lukas + Wellborn | Thresholds live here |
+1. **Enroll:** type a name, record 3 clips of 5–8 seconds each (read a full sentence), press
+   *Create voiceprint*. Use the same laptop mic you will log in with.
+2. **Log in:** pick the name, press record, wait one second, read the sentence on screen,
+   press *Verify my voice*. The result shows each check's score against its threshold.
+3. **Test mode** (under the login button): label an attempt as Genuine, Impostor, L1 Replay
+   or L2 AI clone. Every attempt's scores go to `experiments/login_log.csv` and its audio to
+   `experiments/audio/` (local only).
 
-To get `SPOOF_THRESHOLD` from the team's recordings (the originals, not `data/processed`):
+The app records the raw microphone signal: it turns off the browser's noise suppression,
+echo cancellation and auto-gain, because those filters leave artifacts the deepfake detector
+can mistake for synthetic speech.
+
+### Calibrate thresholds and evaluate attacks
 
 ```bash
-.venv\Scripts\python scripts/calibrate_detection.py data/raw data/attacks
+.venv\Scripts\python scripts/calibrate_detection.py experiments/audio/real experiments/audio/attacks
+.venv\Scripts\python scripts/analyze_results.py
 ```
+
+The first suggests `SPOOF_THRESHOLD` from real vs. attack recordings made through the app.
+The second re-scores the whole log with the thresholds in `pipeline/config.py` and writes
+`experiments/results.md` and `experiments/score_chart.png`. Restart the app after changing
+`pipeline/config.py`.
+
+## How the checks work
+
+| Check | Model | Input | How it decides | Trained on |
+|---|---|---|---|---|
+| Liveness | Whisper `base.en` (encoder-decoder transformer) | 16 kHz audio | Transcribes the attempt; passes if at least 75% of the challenge sentence's words match. A recording made earlier says the wrong sentence. | 680,000 hours of web audio |
+| Deepfake detection | AASIST | ~4 s of raw 16 kHz waveform | A learnable filter bank feeds graph attention over frequency bands (spectral cues) and over time segments (temporal cues), which are then combined. Scores how likely the audio is real speech. | ASVspoof 2019 LA: real speech and 19 text-to-speech / voice-conversion systems |
+| Speaker verification | ECAPA-TDNN | 16 kHz audio, silence trimmed | Turns speech into a 192-number voiceprint; compares it with the enrolled voiceprint (average of 3 clips) by cosine similarity. | VoxCeleb 1 + 2: about 7,000 celebrities |
+
+## Chosen thresholds (`pipeline/config.py`)
+
+| Threshold | Value | Why |
+|---|---|---|
+| `VERIFY_THRESHOLD` | 0.20 | Lowered from 0.25 so all four members could log in on the demo laptop; impostors scored about 0.12. |
+| `SPOOF_THRESHOLD` | −7.0 | Just below the lowest genuine laptop-mic score (−6.6), so real users pass. |
+| `LIVENESS_THRESHOLD` | 0.75 | Forgives two misheard words in a 9-word sentence. |
+
+## Attack evaluation
+
+Full numbers: [`experiments/results.md`](experiments/results.md) · chart:
+[`experiments/score_chart.png`](experiments/score_chart.png) (regenerate with
+`scripts/analyze_results.py`).
+
+![Scores of every login attempt against the thresholds](experiments/score_chart.png)
+
+**What was detected**
+- **Impostors** (another member's real voice) were rejected by speaker verification.
+- **Pre-recorded audio saying an old sentence** (replay or AI clone) is rejected by liveness.
+
+**What got through, and why**
+- **Deepfake detection did not separate real from fake on our laptop mics.** Real speech
+  scored −6.6 to −2.1, and replays and AI clones landed inside that range. AASIST was trained
+  on clean studio recordings (ASVspoof 2019), so a laptop mic and room shift every score; on
+  the benchmark itself the same model separates real (+4.9 to +5.8) from fake (−9.7 to −0.04)
+  perfectly. To let real users in, the threshold had to drop to −7.0, which also passes most fakes.
+- **AASIST never saw replay attacks** during training (ASVspoof 2019 LA has none), so a
+  replayed recording of a real voice looks real to it.
+- **A replay or clone of the *current* sentence beats liveness**, because the words are right.
+  Liveness only stops recordings made before the sentence was shown.
+- **The clone that got in scored 0.24 on speaker match**, just above the 0.20 threshold. At
+  SpeechBrain's default 0.25 it would have been rejected, so lowering the threshold for
+  usability opened the door.
+
+**Next steps:** calibrate on recordings made through the app's raw-mic path; fine-tune or
+replace AASIST with a detector trained on more varied audio (e.g. ASVspoof 2021 / In-the-Wild);
+re-enroll members through the app's mic so genuine speaker scores rise and the threshold can go
+back up.
 
 ## Inference tests
 
@@ -90,6 +151,7 @@ To get `SPOOF_THRESHOLD` from the team's recordings (the originals, not `data/pr
 
 ## Data & consent
 
-- Enrollment recordings are collected only after a signed consent form (`docs/consent_form_template.md`).
+- Recordings are collected only after a signed consent form (`docs/consent_form_template.md`);
+  the cloning volunteer also consented to an AI copy of their voice for attack testing.
 - Signed forms and all audio stay **out of this repo** (shared privately, e.g. Google Drive).
-- Fake samples come from the public ASVspoof 2019 LA benchmark (small subset only).
+- Benchmark fakes come from the public ASVspoof 2019 LA dataset (small subset only).

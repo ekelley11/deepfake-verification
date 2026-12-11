@@ -9,6 +9,7 @@ Login = liveness (random phrase) + spoof detection (AASIST)
 """
 import csv
 import html
+import shutil
 from datetime import datetime
 from pathlib import Path
 
@@ -21,8 +22,19 @@ from pipeline.liveness import check_phrase, random_phrase
 from preprocessing.preprocess import preprocess
 
 GREEN, GREEN_2, GOLD = "#154734", "#1d5a40", "#FFB81C"
-ATTEMPT_TYPES = ["Genuine", "L1 Replay", "L2 AI clone", "Other"]
+ATTEMPT_TYPES = ["Genuine", "Impostor", "L1 Replay", "L2 AI clone"]
 MIN_SECONDS = 1.5
+
+# Every login attempt's audio is kept locally (gitignored: biometric data) so thresholds
+# can be calibrated on real app recordings:
+#   .venv\Scripts\python scripts/calibrate_detection.py experiments/audio/real experiments/audio/attacks
+ATTEMPT_AUDIO_DIR = LOG_FILE.parent / "audio"
+AUDIO_FOLDER = {
+    "Genuine": "real/{user}",
+    "Impostor": "real/impostor",
+    "L1 Replay": "attacks/l1_replay",
+    "L2 AI clone": "attacks/l2_clone",
+}
 
 
 # ---------------------------------------------------------------- helpers
@@ -83,6 +95,12 @@ def log_attempt(row: dict) -> None:
         if new:
             w.writeheader()
         w.writerow(row)
+
+
+def save_attempt_audio(audio: str, user: str, attempt_type: str, stamp: str) -> None:
+    folder = ATTEMPT_AUDIO_DIR / AUDIO_FOLDER.get(attempt_type, "other").format(user=user)
+    folder.mkdir(parents=True, exist_ok=True)
+    shutil.copy(audio, folder / f"{stamp.replace(':', '-')}_{user}{Path(audio).suffix}")
 
 
 # ---------------------------------------------------------------- actions
@@ -176,8 +194,10 @@ def do_login(user, audio, phrase, attempt_type):
         f"<div class='vg-decision-sub'>{sub}</div></div>"
     )
 
+    stamp = datetime.now().isoformat(timespec="seconds")
+    save_attempt_audio(audio, user, attempt_type, stamp)
     log_attempt({
-        "time": datetime.now().isoformat(timespec="seconds"),
+        "time": stamp,
         "claimed_user": user,
         "attempt_type": attempt_type,
         "phrase": phrase,
@@ -298,6 +318,25 @@ FORCE_LIGHT = """
 }
 """
 
+# Browsers record with noise suppression, echo cancellation and auto-gain ON by default.
+# Those filters reshape the voice and leave processing artifacts that AASIST can read as
+# "synthetic", so ask for the raw microphone signal instead (enrollment and login alike).
+RAW_MIC = """
+<script>
+(() => {
+  const md = navigator.mediaDevices;
+  if (!md || !md.getUserMedia || md.__vgRawMic) return;
+  const original = md.getUserMedia.bind(md);
+  const raw = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
+  md.getUserMedia = (c = {}) => {
+    if (c && c.audio) c = { ...c, audio: { ...(c.audio === true ? {} : c.audio), ...raw } };
+    return original(c);
+  };
+  md.__vgRawMic = true;
+})();
+</script>
+"""
+
 LOGO = f"""<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="{GOLD}" stroke-width="2.2"
  stroke-linecap="round"><path d="M3 10v4M7 7v10M11 4v16M15 8v8M19 11v2"/></svg>"""
 
@@ -318,7 +357,7 @@ def audio_input(label: str) -> gr.Audio:
 
 
 # ---------------------------------------------------------------- layout
-with gr.Blocks(theme=theme, css=CSS, js=FORCE_LIGHT, title="VoiceGate") as demo:
+with gr.Blocks(theme=theme, css=CSS, js=FORCE_LIGHT, head=RAW_MIC, title="VoiceGate") as demo:
     gr.HTML(HEADER)
     phrase_state = gr.State("")
 

@@ -193,6 +193,7 @@ consent_signed/
 pretrained_models/
 detection/aasist/
 
-# Saved voiceprints (biometric data) stay local
+# Saved voiceprints and login-attempt recordings (biometric data) stay local
 enrollments/
+experiments/audio/
 
