@@ -25,7 +25,7 @@ from pipeline.config import LOG_FILE, SPOOF_THRESHOLD, VERIFY_THRESHOLD  # noqa:
 
 TYPES = ["Genuine", "Impostor", "L1 Replay", "L2 AI clone"]
 # From this time on the app records the raw mic (browser noise suppression etc. off),
-# which shifts AASIST scores up by about 3, so the two recording paths are reported apart.
+# which shifts AASIST scores up by about 2, so the two recording paths are reported apart.
 RAW_MIC_SINCE = "2026-12-11T17:00"
 RENAME = {"Other": "Impostor"}  # older log rows used "Other" for impostors
 COLORS = {"Genuine": "#2a7a52", "Impostor": "#257de0", "L1 Replay": "#f47230", "L2 AI clone": "#6a4ce2"}
@@ -53,7 +53,7 @@ def results_table(rows: list[dict]) -> str:
         "liveness = Whisper heard the phrase (as logged at the time).\n"
     ]
     for raw, title in ((True, "Raw mic (current app, since Dec 11)"),
-                       (False, "Browser-filtered mic (Dec 6; AASIST scores ~3 lower, so the "
+                       (False, "Browser-filtered mic (Dec 6; AASIST scores ~2 lower, so the "
                                "deepfake column is not comparable with the current threshold)")):
         part = [r for r in rows if r["raw_mic"] == raw]
         if part:

@@ -85,15 +85,14 @@ The second re-scores the whole log with the thresholds in `pipeline/config.py` a
 
 ## Chosen thresholds (`pipeline/config.py`)
 
-| Threshold | Value | Why |
-|---|---|---|
-Tuned to **minimize false accepts** (impostors and fakes getting in), from `experiments/login_log.csv`.
+Tuned to **minimize false accepts** (impostors and fakes getting in), from
+`experiments/login_log.csv` and the recordings saved on Dec 11.
 
 | Threshold | Value | Why |
 |---|---|---|
-| `VERIFY_THRESHOLD` | 0.30 | Impostors scored 0.07–0.12 and AI clones 0.21–0.24, so 0.30 blocks all of them with a margin. An earlier 0.20 let a clone in. Members who fall below it re-enroll through the app's mic instead of the threshold being lowered. |
-| `SPOOF_THRESHOLD` | −2.5 | With the raw-mic recording path, genuine logins score −4.7 to +1.3 (median −1.5), about 3 points higher than with the browser's filters on (−6.6 to −2.1). Provisional until AI clones are recorded through the raw-mic path. |
-| `LIVENESS_THRESHOLD` | 0.85 | At most one wrong word in nine. Genuine logins matched either 1.00 or 0.89, so this rejects no more real users than 0.75 did, while blocking recordings with two wrong words. |
+| `VERIFY_THRESHOLD` | 0.45 | We scored 27 live clips against all four voiceprints. The right person scored 0.46–0.83 and the wrong person at most 0.448, so 0.45 separates them, with a thin margin. Earlier values were too low: 0.20 let an AI clone in, and at 0.30 one member could pass this check as another. |
+| `SPOOF_THRESHOLD` | −2.5 | Provisional, and too strict: it rejects 12 of 27 live clips and catches 1 of 4 replays. To be re-set once AI clones are recorded through the app. |
+| `LIVENESS_THRESHOLD` | 0.85 | At most one wrong word in nine. |
 
 ## Attack evaluation
 
@@ -104,27 +103,33 @@ Full numbers: [`experiments/results.md`](experiments/results.md) · chart:
 ![Scores of every login attempt against the thresholds](experiments/score_chart.png)
 
 **What was detected**
-- **Impostors** (another member's real voice) were rejected by speaker verification.
-- **Pre-recorded audio saying an old sentence** (replay or AI clone) is rejected by liveness.
+- **Impostors** (another member's real voice): 10 of 10 raw-mic attempts are rejected, all by
+  speaker verification.
+- **An AI clone saying the wrong sentence** was rejected by liveness.
 
 **What got through, and why**
-- **Deepfake detection did not separate real from fake on our laptop mics.** Real speech
-  scored −6.6 to −2.1, and replays and AI clones landed inside that range. AASIST was trained
-  on clean studio recordings (ASVspoof 2019), so a laptop mic and room shift every score; on
-  the benchmark itself the same model separates real (+4.9 to +5.8) from fake (−9.7 to −0.04)
-  perfectly. To let real users in, the threshold had to drop to −7.0, which also passes most fakes.
-- **AASIST never saw replay attacks** during training (ASVspoof 2019 LA has none), so a
-  replayed recording of a real voice looks real to it.
+- **Deepfake detection does not separate real from fake on our laptop mic.** Live speech scores
+  −5.6 to +1.3, and replays land in the same range (−4.9 to +0.1). AASIST was trained on clean
+  studio recordings (ASVspoof 2019), so a laptop mic and room shift every score. On our small
+  sample of the benchmark itself, the same model ranks every real clip (+4.9 to +5.8) above
+  every fake (−9.7 to −0.04).
+- **AASIST never saw replay attacks** during training (the ASVspoof 2019 LA set has none), so a
+  replayed recording of a real voice can look real to it.
 - **A replay or clone of the *current* sentence beats liveness**, because the words are right.
-  Liveness only stops recordings made before the sentence was shown.
-- **The clone that got in scored 0.24 on speaker match**, just above the 0.20 threshold. At
-  SpeechBrain's default 0.25 it would have been rejected, so lowering the threshold for
-  usability opened the door.
+  Liveness only stops recordings made before the sentence was shown. 3 of 4 raw-mic replays of
+  the current sentence get in.
+- **One AI clone got in on Dec 6** with a speaker score of 0.24, when the threshold was 0.20.
+  Today's 0.45 rejects it.
 
-**Next steps:** calibrate on recordings made through the app's raw-mic path; fine-tune or
-replace AASIST with a detector trained on more varied audio (e.g. ASVspoof 2021 / In-the-Wild);
-re-enroll members through the app's mic so genuine speaker scores rise and the threshold can go
-back up.
+**Limits of this evaluation**
+- Few attempts per attack, all on one laptop, and the thresholds were chosen on the same data
+  they are reported on.
+- No AI clones have been recorded through the raw-mic path yet.
+- Six logins first marked Genuine were relabeled Impostor after their audio matched a different
+  member's voiceprint. The Dec 6 audio was not saved, so labels from that day can't be checked.
+
+**Next steps:** test AI clones through the app and re-set `SPOOF_THRESHOLD`; fine-tune or
+replace AASIST with a detector trained on more varied audio (e.g. ASVspoof 2021 / In-the-Wild).
 
 ## Inference tests
 

@@ -45,13 +45,33 @@ time,claimed_user,attempt_type,phrase,transcript,liveness,spoof_score,verify_sco
 2026-12-06T21:30:54,roy,Genuine,The angry rabbit returned five hammers in the village.,The angry Robert returned five hammers in the village.,pass,-4.9667,0.5843,ACCEPT
 2026-12-06T21:32:11,lukas,Other,The silver buffalo returned seven pumpkins in the forest.,The silver buffalo returns seven pumpkins in the forest.,pass,-5.1507,0.1224,REJECT
 2026-12-11T15:03:57,elijah,Genuine,The gentle lizard collected eleven sandwiches in the airport.,The gentle wizard collected 11 sandwiches in the airport.,pass,-4.748,0.7054,ACCEPT
-2026-12-11T15:04:18,roy,Genuine,The broken chicken carried twelve bottles in the library.,The broken chicken cherry twelfth rattle de marjold.,fail,-5.4487,0.29,REJECT
+2026-12-11T15:04:18,roy,Impostor,The broken chicken carried twelve bottles in the library.,The broken chicken cherry twelfth rattle de marjold.,fail,-5.4487,0.29,REJECT
 2026-12-11T17:02:27,elijah,Genuine,The silver elephant delivered twelve buttons in the elevator.,The silver elephant delivered 12 buttons in the elevator.,pass,-1.9636,0.7174,ACCEPT
 2026-12-11T17:02:41,elijah,Genuine,The lazy dolphin returned three buttons in the airport.,The lazy dolphin returned three buttons in the airport.,pass,-1.4724,0.5639,ACCEPT
-2026-12-11T17:02:59,wellborn,Genuine,The famous monkey collected nine umbrellas in the village.,The famous monkey collected nine umbrellas in the village.,pass,-1.5029,0.229,ACCEPT
-2026-12-11T17:03:16,lukas,Genuine,The purple lizard painted three umbrellas in the market.,The purple laser painted three umbrellas in the market.,pass,1.2586,0.1215,REJECT
+2026-12-11T17:02:59,wellborn,Impostor,The famous monkey collected nine umbrellas in the village.,The famous monkey collected nine umbrellas in the village.,pass,-1.5029,0.229,ACCEPT
+2026-12-11T17:03:16,lukas,Impostor,The purple lizard painted three umbrellas in the market.,The purple laser painted three umbrellas in the market.,pass,1.2586,0.1215,REJECT
 2026-12-11T17:03:31,wellborn,Genuine,The purple elephant counted seven candles in the kitchen.,The purple elephant counted seven candles in the kitchen.,pass,-4.7298,0.3969,ACCEPT
-2026-12-11T17:03:48,wellborn,Genuine,The gentle lizard discovered seven bottles in the market.,The gentle lizard discovered seven bottles in the market.,pass,-2.0416,0.1721,REJECT
+2026-12-11T17:03:48,wellborn,Impostor,The gentle lizard discovered seven bottles in the market.,The gentle lizard discovered seven bottles in the market.,pass,-2.0416,0.1721,REJECT
 2026-12-11T17:04:15,roy,Genuine,The hungry chicken collected seven buttons in the elevator.,The hungry chicken collected seven buttons in the elevator.,pass,-1.3673,0.4551,ACCEPT
 2026-12-11T17:05:44,elijah,L1 Replay,The hungry crocodile delivered twenty baskets in the garden.,The hungry crocodile delivered 20 baskets in the kitchen.,pass,-1.8986,0.5299,ACCEPT
 2026-12-11T17:06:02,lukas,Impostor,The happy octopus carried six hammers in the airport.,The happy octopus carried six handlers in the airport.,pass,-1.0118,0.0703,REJECT
+2026-12-11T17:20:51,elijah,Genuine,The famous donkey counted nine pumpkins in the stadium.,The famous donkey counted nine pumpkins in the stadium.,pass,-0.6584,0.7527,ACCEPT
+2026-12-11T17:21:05,elijah,Genuine,The lazy rabbit returned nine bottles in the airport.,The lazy rabbit returns nine bottles in the airport.,pass,-2.7765,0.7415,REJECT
+2026-12-11T17:21:21,elijah,Genuine,The golden chicken borrowed three lemons in the kitchen.,The golden chicken borrowed three lemons in the kitchen.,pass,-2.2788,0.8036,ACCEPT
+2026-12-11T17:21:33,elijah,Genuine,The silver tiger carried three pencils in the market.,The silver tiger carried three pencils in the market.,pass,-2.4694,0.7528,ACCEPT
+2026-12-11T17:21:47,elijah,Genuine,The angry lizard delivered six hammers in the stadium.,The angry lizard delivered six hammers in the stadium.,pass,-1.0125,0.7401,ACCEPT
+2026-12-11T17:22:01,elijah,Genuine,The broken lizard delivered twenty lemons in the village.,The broken loser delivered 20 lemons in the village.,pass,-3.4708,0.6626,REJECT
+2026-12-11T17:23:18,lukas,Impostor,The lazy kangaroo discovered twelve buttons in the museum.,The lazy kangaroo discovered 12 buttons in the museum.,pass,-2.0026,0.2061,REJECT
+2026-12-11T17:23:30,lukas,Impostor,The broken tiger discovered three blankets in the stadium.,The broken tiger discovered three blankets in the stadium.,pass,-2.0986,0.1645,REJECT
+2026-12-11T17:24:14,lukas,Impostor,The gentle octopus counted three candles in the museum.,The gentle octopus counted three candles in the museum.,pass,-2.6472,0.1241,REJECT
+2026-12-11T17:24:50,elijah,L1 Replay,The happy chicken collected five umbrellas in the village.,Happy chicken collected five umbrellas in the village.,pass,-4.9094,0.4797,REJECT
+2026-12-11T17:25:48,elijah,L1 Replay,The purple monkey discovered twenty bottles in the castle.,Purple monkey discovered 20 bottles in the castle.,pass,-0.1665,0.5141,ACCEPT
+2026-12-11T17:27:52,roy,Genuine,The broken buffalo delivered nine blankets in the museum.,The broken buffalo delivered nine blankets in the museum.,pass,-1.7703,0.6365,ACCEPT
+2026-12-11T17:28:04,roy,Genuine,The gentle elephant borrowed eleven pencils in the stadium.,The gentle elephant borrowed 11 pencils in the studio.,pass,-3.7267,0.4628,REJECT
+2026-12-11T17:28:21,roy,Genuine,The angry dolphin borrowed twelve pencils in the airport.,The angry dolphin borrowed 12 pencils in the airport.,pass,-4.4305,0.589,REJECT
+2026-12-11T17:28:34,roy,Genuine,The happy tiger collected nine bottles in the hospital.,The happy tire collected nine bottles in the hospital.,pass,-4.3201,0.6874,REJECT
+2026-12-11T17:28:56,roy,Genuine,The famous dolphin borrowed twenty balloons in the garden.,The famous Dauphin Park 20 balloons in the garden.,fail,-5.6285,0.5517,REJECT
+2026-12-11T17:29:34,wellborn,Impostor,The friendly dolphin returned seven umbrellas in the garden.,That's not an either. The friendly dolphin returns seven umbrellas in the garden.,fail,-1.7932,0.3036,REJECT
+2026-12-11T17:29:50,wellborn,Impostor,The broken kangaroo counted eleven baskets in the forest.,The broken kangaroo counted 11 baskets in the forest.,pass,-3.3944,0.3108,REJECT
+2026-12-11T17:30:03,wellborn,Impostor,The famous rabbit counted five buttons in the forest.,the famous router counted five buttons in the force.,fail,-4.0844,0.3313,REJECT
+2026-12-11T17:30:43,roy,L1 Replay,The broken lizard carried seven bottles in the village.,The broken lizard carried seven bottles in the village.,pass,0.1418,0.459,ACCEPT
