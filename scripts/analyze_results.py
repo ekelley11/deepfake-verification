@@ -24,6 +24,9 @@ sys.path.insert(0, str(ROOT))
 from pipeline.config import LOG_FILE, SPOOF_THRESHOLD, VERIFY_THRESHOLD  # noqa: E402
 
 TYPES = ["Genuine", "Impostor", "L1 Replay", "L2 AI clone"]
+# From this time on the app records the raw mic (browser noise suppression etc. off),
+# which shifts AASIST scores up by about 3, so the two recording paths are reported apart.
+RAW_MIC_SINCE = "2026-12-11T17:00"
 RENAME = {"Other": "Impostor"}  # older log rows used "Other" for impostors
 COLORS = {"Genuine": "#2a7a52", "Impostor": "#257de0", "L1 Replay": "#f47230", "L2 AI clone": "#6a4ce2"}
 INK, INK_2, GRID, AXIS, GOLD = "#191919", "#666666", "#e7e7e7", "#c2c2c2", "#b8860b"
@@ -39,17 +42,30 @@ def load_rows() -> list[dict]:
         r["spoof_ok"] = r["spoof"] >= SPOOF_THRESHOLD
         r["verify_ok"] = r["verify"] >= VERIFY_THRESHOLD
         r["accepted"] = r["live_ok"] and r["spoof_ok"] and r["verify_ok"]
+        r["raw_mic"] = r["time"] >= RAW_MIC_SINCE
         rows.append(r)
     return rows
 
 
 def results_table(rows: list[dict]) -> str:
+    sections = [
+        f"Thresholds: speaker match >= {VERIFY_THRESHOLD:.2f}, AASIST bona fide >= {SPOOF_THRESHOLD:+.2f}, "
+        "liveness = Whisper heard the phrase (as logged at the time).\n"
+    ]
+    for raw, title in ((True, "Raw mic (current app, since Dec 11)"),
+                       (False, "Browser-filtered mic (Dec 6; AASIST scores ~3 lower, so the "
+                               "deepfake column is not comparable with the current threshold)")):
+        part = [r for r in rows if r["raw_mic"] == raw]
+        if part:
+            sections.append(f"### {title}\n\n{type_table(part)}")
+    return "\n".join(sections)
+
+
+def type_table(rows: list[dict]) -> str:
     by_type = defaultdict(list)
     for r in rows:
         by_type[r["type"]].append(r)
     lines = [
-        f"Thresholds: speaker match >= {VERIFY_THRESHOLD:.2f}, AASIST bona fide >= {SPOOF_THRESHOLD:+.2f}, "
-        "liveness = Whisper heard the phrase.\n",
         "| Attempt | Tries | Accepted | Rejected | Caught by liveness | Caught by deepfake check | Caught by speaker match |",
         "|---|---|---|---|---|---|---|",
     ]
@@ -81,9 +97,14 @@ def strip(ax, rows, key, threshold, title, xlabel):
     types = [t for t in TYPES if any(r["type"] == t for r in rows)]
     rng = np.random.default_rng(0)
     for i, t in enumerate(types):
-        vals = np.array([r[key] for r in rows if r["type"] == t])
-        y = i + rng.uniform(-0.18, 0.18, len(vals))
-        ax.scatter(vals, y, s=64, color=COLORS.get(t, INK_2), edgecolor="white", linewidth=1.5, zorder=3)
+        for raw in (False, True):  # hollow = browser-filtered mic (Dec 6), filled = raw mic
+            vals = np.array([r[key] for r in rows if r["type"] == t and r["raw_mic"] == raw])
+            if not len(vals):
+                continue
+            y = i + rng.uniform(-0.18, 0.18, len(vals))
+            c = COLORS.get(t, INK_2)
+            ax.scatter(vals, y, s=64, facecolor=c if raw else "white", edgecolor=c,
+                       linewidth=2 if not raw else 1.5, zorder=3)
     ax.axvline(threshold, color=GOLD, linestyle=(0, (4, 3)), linewidth=2, zorder=2)
     ax.text(threshold, len(types) - 0.45, f"  threshold {threshold:g}", color=INK, fontsize=10, va="bottom")
     ax.set_yticks(range(len(types)))
@@ -113,7 +134,15 @@ def main() -> None:
           "ECAPA-TDNN cosine similarity to the claimed user's voiceprint  (higher = more similar; pass at or right of the line)")
     strip(axes[1], rows, "spoof", SPOOF_THRESHOLD, "Deepfake check: is it real speech?",
           "AASIST bona fide score  (higher = more likely real; pass at or right of the line)")
-    fig.tight_layout(h_pad=3)
+    from matplotlib.lines import Line2D
+    key_marks = [
+        Line2D([], [], marker="o", linestyle="", markersize=8, markerfacecolor=INK_2, markeredgecolor=INK_2,
+               label="raw mic (current app)"),
+        Line2D([], [], marker="o", linestyle="", markersize=8, markerfacecolor="white", markeredgecolor=INK_2,
+               markeredgewidth=2, label="browser-filtered mic (Dec 6)"),
+    ]
+    fig.legend(handles=key_marks, loc="upper right", frameon=False, fontsize=10, labelcolor=INK_2, ncol=2)
+    fig.tight_layout(h_pad=3, rect=(0, 0, 1, 0.96))
     out_png = LOG_FILE.parent / "score_chart.png"
     fig.savefig(out_png, facecolor="white")
     print(f"Wrote {out_md.relative_to(ROOT)} and {out_png.relative_to(ROOT)}")

@@ -44,3 +44,14 @@ time,claimed_user,attempt_type,phrase,transcript,liveness,spoof_score,verify_sco
 2026-12-06T21:30:09,elijah,L1 Replay,The hungry chicken collected five pumpkins in the hospital.,The hungry chicken collected five pumpkins in the hospital.,pass,-4.132,0.5113,ACCEPT
 2026-12-06T21:30:54,roy,Genuine,The angry rabbit returned five hammers in the village.,The angry Robert returned five hammers in the village.,pass,-4.9667,0.5843,ACCEPT
 2026-12-06T21:32:11,lukas,Other,The silver buffalo returned seven pumpkins in the forest.,The silver buffalo returns seven pumpkins in the forest.,pass,-5.1507,0.1224,REJECT
+2026-12-11T15:03:57,elijah,Genuine,The gentle lizard collected eleven sandwiches in the airport.,The gentle wizard collected 11 sandwiches in the airport.,pass,-4.748,0.7054,ACCEPT
+2026-12-11T15:04:18,roy,Genuine,The broken chicken carried twelve bottles in the library.,The broken chicken cherry twelfth rattle de marjold.,fail,-5.4487,0.29,REJECT
+2026-12-11T17:02:27,elijah,Genuine,The silver elephant delivered twelve buttons in the elevator.,The silver elephant delivered 12 buttons in the elevator.,pass,-1.9636,0.7174,ACCEPT
+2026-12-11T17:02:41,elijah,Genuine,The lazy dolphin returned three buttons in the airport.,The lazy dolphin returned three buttons in the airport.,pass,-1.4724,0.5639,ACCEPT
+2026-12-11T17:02:59,wellborn,Genuine,The famous monkey collected nine umbrellas in the village.,The famous monkey collected nine umbrellas in the village.,pass,-1.5029,0.229,ACCEPT
+2026-12-11T17:03:16,lukas,Genuine,The purple lizard painted three umbrellas in the market.,The purple laser painted three umbrellas in the market.,pass,1.2586,0.1215,REJECT
+2026-12-11T17:03:31,wellborn,Genuine,The purple elephant counted seven candles in the kitchen.,The purple elephant counted seven candles in the kitchen.,pass,-4.7298,0.3969,ACCEPT
+2026-12-11T17:03:48,wellborn,Genuine,The gentle lizard discovered seven bottles in the market.,The gentle lizard discovered seven bottles in the market.,pass,-2.0416,0.1721,REJECT
+2026-12-11T17:04:15,roy,Genuine,The hungry chicken collected seven buttons in the elevator.,The hungry chicken collected seven buttons in the elevator.,pass,-1.3673,0.4551,ACCEPT
+2026-12-11T17:05:44,elijah,L1 Replay,The hungry crocodile delivered twenty baskets in the garden.,The hungry crocodile delivered 20 baskets in the kitchen.,pass,-1.8986,0.5299,ACCEPT
+2026-12-11T17:06:02,lukas,Impostor,The happy octopus carried six hammers in the airport.,The happy octopus carried six handlers in the airport.,pass,-1.0118,0.0703,REJECT

@@ -87,9 +87,13 @@ The second re-scores the whole log with the thresholds in `pipeline/config.py` a
 
 | Threshold | Value | Why |
 |---|---|---|
-| `VERIFY_THRESHOLD` | 0.20 | Lowered from 0.25 so all four members could log in on the demo laptop; impostors scored about 0.12. |
-| `SPOOF_THRESHOLD` | −7.0 | Just below the lowest genuine laptop-mic score (−6.6), so real users pass. |
-| `LIVENESS_THRESHOLD` | 0.75 | Forgives two misheard words in a 9-word sentence. |
+Tuned to **minimize false accepts** (impostors and fakes getting in), from `experiments/login_log.csv`.
+
+| Threshold | Value | Why |
+|---|---|---|
+| `VERIFY_THRESHOLD` | 0.30 | Impostors scored 0.07–0.12 and AI clones 0.21–0.24, so 0.30 blocks all of them with a margin. An earlier 0.20 let a clone in. Members who fall below it re-enroll through the app's mic instead of the threshold being lowered. |
+| `SPOOF_THRESHOLD` | −2.5 | With the raw-mic recording path, genuine logins score −4.7 to +1.3 (median −1.5), about 3 points higher than with the browser's filters on (−6.6 to −2.1). Provisional until AI clones are recorded through the raw-mic path. |
+| `LIVENESS_THRESHOLD` | 0.85 | At most one wrong word in nine. Genuine logins matched either 1.00 or 0.89, so this rejects no more real users than 0.75 did, while blocking recordings with two wrong words. |
 
 ## Attack evaluation
 

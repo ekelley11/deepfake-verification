@@ -10,15 +10,23 @@ ENROLL_DIR = ROOT / "enrollments"            # saved voiceprints (gitignored)
 LOG_FILE = ROOT / "experiments" / "login_log.csv"
 SAMPLE_RATE = 16000
 
-# Speaker verification: cosine similarity between the login clip and the
-# enrolled voiceprint. 0.25 is SpeechBrain's default for this model.
-# Interim value: re-check once impostor ("Other") attempts are logged.
-VERIFY_THRESHOLD = 0.20
+# Thresholds are tuned to minimize false accepts (impostors and fakes getting in),
+# from experiments/login_log.csv (56 attempts, Dec 6 + Dec 11).
 
-# Spoof detection: AASIST bona fide score. On our laptop mics, 28 genuine logins
-# scored -3.0 to -6.6, so the threshold sits just below the lowest (-6.6 - 0.4).
-SPOOF_THRESHOLD = -7.0
+# Speaker verification: cosine similarity between the login clip and the enrolled
+# voiceprint. Impostors scored 0.07-0.12 and AI clones 0.21-0.24, so 0.30 blocks every
+# one with a margin. (0.20 let a clone in.) Members whose genuine logins fall below
+# this should re-enroll through the app's mic rather than lowering it.
+VERIFY_THRESHOLD = 0.30
 
-# Liveness: share of the phrase's words Whisper must hear. On our 9-word phrases,
-# 0.75 forgives two misheard words.
-LIVENESS_THRESHOLD = 0.75
+# Spoof detection: AASIST bona fide score. With the raw-mic recording path, genuine
+# logins scored -4.7 to +1.3 (median -1.5), up from -6.6 to -2.1 with the browser's
+# filters on. -2.5 passes most genuine raw-mic logins. Provisional: re-check once
+# AI clones have been recorded through the raw-mic path.
+SPOOF_THRESHOLD = -2.5
+
+# Liveness: share of the challenge sentence's words Whisper must hear. Genuine logins
+# matched 1.00 or 0.89, plus 4 below 0.75, so 0.85 (at most one wrong word of nine)
+# rejects no extra genuine logins compared with 0.75, while blocking a recording that
+# gets two words wrong.
+LIVENESS_THRESHOLD = 0.85
