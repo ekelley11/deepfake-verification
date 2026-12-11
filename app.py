@@ -275,12 +275,8 @@ footer {{ display: none !important; }}
 .vg-nav {{ display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 17px; letter-spacing: -0.01em; }}
 .vg-badge {{ margin-left: auto; font-size: 13px; font-weight: 500; color: var(--ink); border: 1px solid #d6d4cb;
   background: #fff; padding: 6px 14px; border-radius: 999px; }}
-.vg-hero {{ display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px; align-items: end; margin: 44px 0 8px; }}
-.vg-hero h1 {{ font-family: var(--serif) !important; font-weight: 400 !important; font-size: clamp(40px, 5.4vw, 64px) !important;
-  line-height: 1.02 !important; letter-spacing: -0.035em !important; margin: 0 !important; color: var(--ink) !important; }}
-.vg-hero h1 em {{ font-style: italic; }}
-.vg-hero p {{ color: var(--muted) !important; font-size: 17px; line-height: 1.5; margin: 14px 0 0 !important; max-width: 46ch; }}
-.vg-art {{ width: 100%; height: 120px; display: block; }}
+.vg-hero {{ margin: 36px 0 4px; }}
+.vg-art {{ width: 100%; height: 96px; display: block; }}
 
 /* tabs */
 .vg-tabs {{ margin-top: 36px !important; }}
@@ -349,7 +345,7 @@ footer {{ display: none !important; }}
 @media (prefers-reduced-motion: reduce) {{ .vg-decision, .vg-fill {{ animation: none; }} }}
 @media (max-width: 760px) {{
   .gradio-container {{ padding: 16px 14px 40px !important; }}
-  .vg-hero {{ grid-template-columns: 1fr; margin-top: 28px; gap: 18px; }}
+  .vg-hero {{ margin-top: 24px; }}
   .vg-art {{ height: 80px; }}
 }}
 """
@@ -407,8 +403,6 @@ LOGO = f"""<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{
 HEADER = f"""
 <div class="vg-nav">{LOGO}<span>VoiceGate</span><span class="vg-badge">Prototype</span></div>
 <div class="vg-hero">
-  <div><h1>Voice login that knows a <em>real</em> voice.</h1>
-  <p>Deepfake-resistant voice login · liveness + spoof detection + speaker verification</p></div>
   {_waveform_art()}
 </div>
 """
