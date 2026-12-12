@@ -1,13 +1,13 @@
 experiment,configuration,category,let_in,total,ci_low,ci_high,mean_seconds
-1,Original AASIST,genuine,30,33,0.7643,0.9686,1.302
-1,Original AASIST,impostor,0,17,0.0,0.1843,1.302
-1,Original AASIST,replay,4,6,0.3,0.9032,1.302
-2,Multi-window AASIST,genuine,30,33,0.7643,0.9686,1.468
-2,Multi-window AASIST,impostor,0,17,0.0,0.1843,1.468
-2,Multi-window AASIST,replay,4,6,0.3,0.9032,1.468
-3,Original AASIST + replay,genuine,30,33,0.7643,0.9686,1.313
-3,Original AASIST + replay,impostor,0,17,0.0,0.1843,1.313
-3,Original AASIST + replay,replay,0,6,0.0,0.3903,1.313
-4,Multi-window AASIST + replay,genuine,30,33,0.7643,0.9686,1.479
-4,Multi-window AASIST + replay,impostor,0,17,0.0,0.1843,1.479
-4,Multi-window AASIST + replay,replay,0,6,0.0,0.3903,1.479
+1,Original AASIST,genuine,32,35,0.7762,0.9704,2.885
+1,Original AASIST,impostor,1,21,0.0085,0.2267,2.885
+1,Original AASIST,replay,4,6,0.3,0.9032,2.885
+2,Multi-window AASIST,genuine,32,35,0.7762,0.9704,3.181
+2,Multi-window AASIST,impostor,1,21,0.0085,0.2267,3.181
+2,Multi-window AASIST,replay,4,6,0.3,0.9032,3.181
+3,Original AASIST + replay,genuine,32,35,0.7762,0.9704,2.908
+3,Original AASIST + replay,impostor,1,21,0.0085,0.2267,2.908
+3,Original AASIST + replay,replay,0,6,0.0,0.3903,2.908
+4,Multi-window AASIST + replay,genuine,32,35,0.7762,0.9704,3.204
+4,Multi-window AASIST + replay,impostor,1,21,0.0085,0.2267,3.204
+4,Multi-window AASIST + replay,replay,0,6,0.0,0.3903,3.204
