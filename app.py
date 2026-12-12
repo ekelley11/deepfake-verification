@@ -7,9 +7,10 @@ then open http://127.0.0.1:7860
 Login = phrase match (Whisper) + speaker verification (ECAPA-TDNN) + deepfake detection
 (wav2vec 2.0) + replay detection (LFCC-GMM). Access only if all four pass.
 
-For testing with uploaded files, or before the replay detector is trained:
-    .venv\\Scripts\\python app.py --experimental
-That mode never grants access; it only shows what the checks would say.
+You can record live or upload a file. Options:
+    --mic-only       no uploads at login, as a real deployment should be
+    --experimental   for use before the replay detector is trained. It never grants access; it
+                     only shows what the checks would say.
 """
 import html
 import shutil
@@ -35,6 +36,7 @@ PAPER, INK, BLUE = "#f7f6f1", "#1a1a19", "#2f2be0"
 ATTEMPT_TYPES = ["Genuine", "Impostor", "L1 Replay", "L2 AI clone", "L2 AI clone (played)"]
 MIN_SECONDS = config.MIN_SPEECH_SECONDS
 EXPERIMENTAL = config.EXPERIMENTAL_MODE or "--experimental" in sys.argv
+UPLOADS = config.ALLOW_UPLOADS and "--mic-only" not in sys.argv
 CHALLENGES = ChallengeStore()
 
 # Every login attempt's audio is kept locally (gitignored: biometric data) so thresholds
@@ -227,7 +229,7 @@ def do_login(user, audio, token, attempt_type, request: gr.Request = None):
     if user not in enrolled_users():
         return notice("warn", "That person isn't enrolled."), gr.skip(), gr.skip(), gr.skip()
     if not audio:
-        return notice("warn", "Record your attempt first."), gr.skip(), gr.skip(), gr.skip()
+        return notice("warn", "Record or upload your attempt first." if UPLOADS else "Record your attempt first."), gr.skip(), gr.skip(), gr.skip()
     started = time.perf_counter()
     try:
         challenge = CHALLENGES.consume(token, session_of(request))
@@ -430,7 +432,7 @@ FORCE_LIGHT = """
 """
 
 # Browsers record with noise suppression, echo cancellation and auto-gain ON by default.
-# Those filters reshape the voice and leave processing artifacts that AASIST can read as
+# Those filters reshape the voice and leave processing artifacts that the deepfake check can read as
 # "synthetic", so ask for the raw microphone signal instead (enrollment and login alike).
 RAW_MIC = """
 <script>
@@ -488,7 +490,7 @@ with gr.Blocks(theme=theme, css=CSS, js=FORCE_LIGHT, head=RAW_MIC, title="VoiceG
     gr.HTML(HEADER)
     if EXPERIMENTAL:
         gr.HTML(notice("warn", "Experimental mode: for testing only",
-                       "Files can be uploaded and checks may be missing, so nothing here is a real login. "
+                       "Checks may be missing, so nothing here is a real login. "
                        "Start the app without <code>--experimental</code> for normal use."))
     token_state = gr.State("")
 
@@ -514,7 +516,7 @@ with gr.Blocks(theme=theme, css=CSS, js=FORCE_LIGHT, head=RAW_MIC, title="VoiceG
                     user = gr.Dropdown(label="Log in as", choices=enrolled_users(), interactive=True)
                     challenge = gr.HTML()
                     new_btn = gr.Button("New phrase", variant="secondary", size="sm", elem_classes="vg-secondary")
-                    attempt = audio_input("Your attempt", upload=EXPERIMENTAL)
+                    attempt = audio_input("Your attempt", upload=UPLOADS)
                     with gr.Accordion("Test mode", open=False):
                         attempt_type = gr.Radio(ATTEMPT_TYPES, value="Genuine", label="Label this attempt",
                                                 info="Saved with the scores in experiments/login_log.csv")
@@ -535,7 +537,7 @@ with gr.Blocks(theme=theme, css=CSS, js=FORCE_LIGHT, head=RAW_MIC, title="VoiceG
 
 
 if __name__ == "__main__":
-    print("Loading models (first run downloads ECAPA-TDNN and Whisper)...")
+    print("Loading models (the first run downloads about 1.5 GB)...")
     verify.warm_up()
     detect.warm_up()
     liveness.warm_up()

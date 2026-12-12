@@ -252,9 +252,9 @@ def test_experimental_login_is_labeled(app, wav_file, monkeypatch, installed_mod
     assert (app.rows()[0]["decision"], app.rows()[0]["mode"]) == ("INCOMPLETE", "experimental")
 
 
-def test_login_takes_uploads_only_in_experimental_mode(app):
-    both = ["microphone", "upload"]
-    assert app.module.attempt.sources == (both if app.module.config.EXPERIMENTAL_MODE else ["microphone"])
+def test_login_takes_the_microphone_and_uploads(app):
+    assert app.module.UPLOADS and app.module.attempt.sources == ["microphone", "upload"]
+    assert app.module.audio_input("x", upload=False).sources == ["microphone"]
 
 
 def test_near_miss_shows_why_it_failed(app):

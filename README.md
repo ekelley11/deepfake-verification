@@ -90,17 +90,18 @@ Then open http://127.0.0.1:7860 (first start takes about a minute while the mode
 
 1. **Enroll:** type a name, record 3 clips of 5–8 seconds each (read a full sentence), press
    *Create voiceprint*. Use the same laptop mic you will log in with.
-2. **Log in:** pick the name, press record, wait one second, read the sentence on screen,
+2. **Log in:** pick the name, press record, wait one second, read the sentence on screen (or upload a file),
    press *Verify my voice*. Each sentence works once and expires after 90 seconds.
 3. **Test mode** (under the login button): label an attempt as Genuine, Impostor, L1 Replay,
    L2 AI clone or L2 AI clone (played). Every attempt's scores go to
    `experiments/login_log.csv` and its audio to `experiments/audio/` (local only).
 
-**To test uploaded files**, such as AI clones, start it in experimental mode. Results are clearly
-labeled as tests and never say "Access granted":
+**Record live or upload a file:** the recorder has a button for each, and uploads get the same four
+checks. Uploads are there so we can demonstrate attacks. A real deployment should turn them off,
+because an uploaded fake never touches a loudspeaker and the replay check can't catch it:
 
 ```powershell
-.venv\Scripts\python app.py --experimental
+.venv\Scripts\python app.py --mic-only
 ```
 
 The app records the raw microphone signal: it turns off the browser's noise suppression,
@@ -169,8 +170,12 @@ Full report: [`experiments/comparison/report.md`](experiments/comparison/report.
 with saved audio, judged by the current app: [`experiments/results.md`](experiments/results.md).
 
 **What was detected**
-- **AI clones** (XTTS-v2 and Chatterbox): the deepfake check refused all 6 attempts, whether
-  uploaded or played out loud. It scored them −10.6 to −0.8, and 65 of 66 live recordings above +0.9.
+- **AI clones** (XTTS-v2 and Chatterbox): the deepfake check refused all 6 attempts in this
+  comparison. It scored them −10.6 to −0.8, and 65 of 66 live recordings above +0.9.
+- **Four more clones tried afterwards** (Dec 12, 12:38–12:42 PM) were refused too. The deepfake check
+  caught both uploaded ones but neither of the two played out loud (+0.4 and +2.0). The phrase,
+  speaker and replay checks refused those. In total it has caught **4 of 4 uploaded clones and 4 of 6
+  played ones**, and the app as a whole has refused all 10.
 - **Replays** of the correct sentence: all 9 were refused by the replay check. Six of them passed
   every other check.
 - **Impostors** (another member's real voice): 22 of 23 were refused.
@@ -187,10 +192,9 @@ with saved audio, judged by the current app: [`experiments/results.md`](experime
   deepfake check. One of the speaker mismatches scored only 0.09, so it may be mislabeled too.
 
 **Limits of this evaluation**
-- **Six clone attempts is very few**, from two people and two tools. Up to 66% of uploaded clones and
-  49% of played ones could still be getting in.
-- Played clones scored close to the line (−3.0 to −0.8), so a better clone might pass the deepfake
-  check. The replay check is the second line of defense.
+- **Ten clone attempts is very few**, from two people and two tools.
+- Playing a clone out loud hides some of its traces, so the deepfake check misses some of those. The
+  replay check is the second line of defense.
 - All replays went into one laptop.
 - The speaker threshold was chosen using some of these recordings.
 - Six logins first marked Genuine were relabeled Impostor after their audio matched a different

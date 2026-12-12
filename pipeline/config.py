@@ -25,8 +25,8 @@ VERIFY_THRESHOLD = 0.45
 #   "multi_window"   AASIST, whole recording.    live people, so no threshold could catch them.
 DEEPFAKE_METHOD = "wav2vec2"
 # wav2vec2: 0 is the model's own line between "more likely fake" and "more likely real". It was
-# not tuned on our recordings. Our 6 clone attempts scored -10.6 to -0.8, and 65 of 66 live
-# recordings scored +1.0 to +10.5 (the other: -2.4).
+# not tuned on our recordings. 4 uploaded clones scored -10.6 to -6.1, 6 played out loud -3.0 to
+# +2.0 (2 passed), and 67 of 68 live recordings +1.0 to +10.5 (the other: -2.4).
 # AASIST: set where about 95% of live recordings pass. It stops only very obvious fakes.
 SPOOF_THRESHOLDS = {"wav2vec2": 0.0, "original": -5.5, "multi_window": -5.5}
 SPOOF_THRESHOLD = SPOOF_THRESHOLDS[DEEPFAKE_METHOD]
@@ -66,6 +66,10 @@ RANDOM_SEED = 0
 CHALLENGE_SECONDS = 90            # a challenge sentence stops working after this long
 TWO_STAGE_CHALLENGE = False       # reveal a second sentence while the user is recording
 SECOND_STAGE_DELAY = 6.0          # seconds after recording starts
-# Experimental mode allows file uploads and missing detectors, and never says "Access
-# granted". Turn it on with:  python app.py --experimental
+# Login accepts uploaded files as well as the microphone, so attacks can be demonstrated. A real
+# deployment should not: an uploaded fake never touches a loudspeaker, so the replay check can't
+# catch it. Microphone only:  python app.py --mic-only
+ALLOW_UPLOADS = True
+# Experimental mode runs even when a detector is missing, and never says "Access granted".
+# Turn it on with:  python app.py --experimental
 EXPERIMENTAL_MODE = os.environ.get("VOICEGATE_EXPERIMENTAL", "") == "1"

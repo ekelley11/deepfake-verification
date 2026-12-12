@@ -45,7 +45,7 @@ asks, "which group does this sound more like?" Above zero means live, below zero
 | AASIST decides what is a deepfake | wav2vec 2.0 decides (Dec 12). AASIST rated our AI clones *above* live people, so no threshold could catch them |
 | The deepfake check heard the first 4 seconds | It hears the whole recording |
 | A sentence could be used again and never expired | Each sentence works once, for 90 seconds, in one browser session |
-| Audio files could be uploaded at login | Microphone only. Uploads need `--experimental` |
+| | Login takes the microphone or an uploaded file, for demos. `--mic-only` turns uploads off |
 | A quiet or distorted recording got a score | The app asks for another recording |
 | Deepfake threshold tuned on our recordings (−2.5, then −5.5) | 0, the model's own dividing line, not tuned on anything of ours |
 | Log: 9 columns | The same 9 first, then 15 more. Old logs are upgraded without losing rows |
@@ -225,7 +225,8 @@ An AUC below 0.5 means the detector has it backwards: AASIST found our clones *m
   1.3 seconds per login.
 
 **What this does not show**
-- **That the app stops AI clones in general.** Six attempts, two people and two tools is very few.
+- **That the app stops AI clones in general.** Two played clones tried later passed the deepfake check
+  (see the limitations). Six attempts, two people and two tools is very few.
 
 Leaving out every recording of the test speaker gives the same counts for the app. Setups 1 and 3
 let in one more genuine login (38 of 43).
@@ -237,16 +238,19 @@ and [`by_speaker/report.md`](../experiments/comparison/by_speaker/report.md).
 
 ## 5. Known limitations
 
-- **Played clones score close to the line** (−3.0 to −0.8), closer than uploaded ones (−10.6 and
-  −6.1). Playing and re-recording a clone hides some of its traces.
+- **Some played clones pass the deepfake check.** Playing and re-recording a clone hides some of its
+  traces. The four in the comparison scored −3.0 to −0.8, but two played afterwards scored +0.4 and
+  +2.0 and passed. The phrase, speaker and replay checks refused both. All four uploaded clones so
+  far scored −6.1 or lower. Trimming silence before scoring was tested and didn't help.
 - **One genuine login scored −2.4** and would be refused. Trying again usually works: the same
   person scored +8.0 and +10.0 later that morning.
 - **New cloning tools** keep appearing, and no detector catches them all. On a hard public test
   the new model's error rate was 33%.
 - **The replay detector has heard one setup:** replays into one laptop. Other speakers,
   especially large ones with good bass, may get past it.
-- **A fake fed straight into the computer** (a virtual microphone) never touches a loudspeaker, so
-  the replay check won't see it. Only the deepfake check is left to catch it.
+- **A fake fed straight into the computer** (an uploaded file or a virtual microphone) never touches a
+  loudspeaker, so the replay check won't see it. Only the deepfake check is left to catch it. Uploads
+  are on for demos; a real deployment should run with `--mic-only`.
 - **High voices** may be refused by the replay check. In the simulation, voices raised a full octave
   scored as low as −2.4.
 - **Choices made on the same data.** The speaker threshold and the pitch copies were chosen using
@@ -278,7 +282,7 @@ Run these in PowerShell, from the repo folder, one at a time. Setup is in the
 .venv\Scripts\python app.py
 ```
 
-**Start it for testing**, with uploads allowed:
+**Start it without a trained replay detector** (never grants access):
 
 ```powershell
 .venv\Scripts\python app.py --experimental
@@ -330,7 +334,7 @@ The tests use made-up sounds and check that the software works. They say nothing
 
 Only record people who signed the consent form, and only clone a voice whose owner agreed to it.
 
-**The easy way** is the app. Start it with `--experimental`, pick the attempt type under *Test mode*,
+**The easy way** is the app. Start it, pick the attempt type under *Test mode*,
 and log in. The audio and label are saved for you.
 
 | Attempt type | How to do it |

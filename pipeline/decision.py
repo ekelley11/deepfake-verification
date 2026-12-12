@@ -58,7 +58,7 @@ def decide(checks: list[Check], experimental: bool = False) -> Decision:
         elif check.status == "fail":
             reasons.append(REASONS[key])
     if experimental:
-        # Never claim access was granted here: files can be uploaded and checks can be missing.
+        # Never claim access was granted here: checks can be missing.
         if reasons:
             return Decision("REJECT", "Experiment: would be denied", tuple(reasons + broken))
         if broken:
