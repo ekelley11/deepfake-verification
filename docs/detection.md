@@ -228,6 +228,9 @@ An AUC below 0.5 means the detector has it backwards: AASIST found our clones *m
 - **That the app stops AI clones in general.** It let in 2 of 9 uploaded clones. With so few attempts,
   from two people and two tools, the true share could be anywhere from 6% to 55%.
 
+Leaving out every recording of the test speaker gives the same counts for the app. Setups 1 and 3
+let in one more genuine login (42 of 47).
+
 All numbers and charts: [`experiments/comparison/report.md`](../experiments/comparison/report.md)
 and [`by_speaker/report.md`](../experiments/comparison/by_speaker/report.md).
 
