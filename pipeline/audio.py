@@ -1,4 +1,4 @@
-"""Load a recording for AASIST, Whisper and the replay detector: 16 kHz, mono, full volume, NOT trimmed."""
+"""Load a recording for the deepfake check, Whisper and the replay detector: 16 kHz, mono, full volume, NOT trimmed."""
 import librosa
 import numpy as np
 

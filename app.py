@@ -5,7 +5,7 @@ Run from the repo root:
 then open http://127.0.0.1:7860
 
 Login = phrase match (Whisper) + speaker verification (ECAPA-TDNN) + deepfake detection
-(AASIST) + replay detection (LFCC-GMM). Access only if all four pass.
+(wav2vec 2.0) + replay detection (LFCC-GMM). Access only if all four pass.
 
 For testing with uploaded files, or before the replay detector is trained:
     .venv\\Scripts\\python app.py --experimental
@@ -169,7 +169,7 @@ def run_check(key: str, fn) -> Check:
 
 
 def run_checks(audio: str, user: str, phrases) -> tuple[dict[str, Check], str, detect.SpoofResult | None]:
-    """The four independent checks, plus what Whisper heard and AASIST's window scores."""
+    """The four independent checks, plus what Whisper heard and the deepfake detector's details."""
     heard, spoof = "", None
 
     def phrase():
@@ -186,10 +186,10 @@ def run_checks(audio: str, user: str, phrases) -> tuple[dict[str, Check], str, d
 
     def deepfake():
         nonlocal spoof
-        spoof = detect.analyze(audio)  # the original file: AASIST needs the silence that load_clip trims
-        windows = f", {spoof.aggregation} of {spoof.n_windows} windows" if spoof.method == "multi_window" else ""
+        spoof = detect.analyze(audio)  # the original file: it was trained on untrimmed audio
+        parts = f", {spoof.aggregation} of {spoof.n_windows} parts" if spoof.n_windows > 1 else ""
         return Check("deepfake", "pass" if passes(spoof.score, SPOOF_THRESHOLD) else "fail", spoof.score,
-                     SPOOF_THRESHOLD, spoof.seconds, f"AASIST bona fide score{windows}")
+                     SPOOF_THRESHOLD, spoof.seconds, f"{detect.NAMES[spoof.method]} real-speech score{parts}")
 
     def replayed():
         r = replay.check_replay(audio)
@@ -200,7 +200,7 @@ def run_checks(audio: str, user: str, phrases) -> tuple[dict[str, Check], str, d
     return checks, heard, spoof
 
 
-METERS = {"phrase": (0, 1), "speaker": (0, 1), "deepfake": (-10, 10), "replay": (-15, 15)}
+METERS = {"phrase": (0, 1), "speaker": (0, 1), "deepfake": (-12, 12), "replay": (-15, 15)}
 
 
 def card(check: Check) -> str:

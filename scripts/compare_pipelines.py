@@ -9,10 +9,11 @@ Configurations (all include the phrase and speaker checks):
     Experiment 2   multi-window AASIST
     Experiment 3   original AASIST + LFCC-GMM replay detector
     Experiment 4   multi-window AASIST + LFCC-GMM replay detector
+    Experiment 5   wav2vec 2.0 + LFCC-GMM replay detector (the app since Dec 12)
 
 Fairness: nested cross-validation. The recordings are split into folds. For each fold, the
-replay GMMs are trained and BOTH thresholds are chosen using only the other folds, then the
-fold is judged once. Every recording is therefore tested by a system that never saw it. The
+replay GMMs are trained and the AASIST and replay thresholds are chosen using only the other folds, then the
+fold is judged once. The wav2vec 2.0 threshold is the model's own (0), never chosen here. Every recording is therefore tested by a system that never saw it. The
 phrase and speaker thresholds are fixed in pipeline/config.py; the speaker threshold was
 chosen earlier on some of these recordings, so impostor results are slightly optimistic.
 """
@@ -37,17 +38,20 @@ from pipeline.enroll import load_voiceprint  # noqa: E402
 from pipeline.features import LfccConfig  # noqa: E402
 from preprocessing.preprocess import preprocess  # noqa: E402
 
-MAX_FRR = 0.05  # AASIST can't be tuned on clones we don't have: let 95% of live people pass
+MAX_FRR = 0.05  # AASIST rates clones above live people, so no threshold separates them: let 95% of live people pass
+SPOOF_METHODS = ("original", "multi_window", "wav2vec2")
 EXPERIMENTS = {
     "1": ("Original AASIST", ["original"]),
     "2": ("Multi-window AASIST", ["multi_window"]),
     "3": ("Original AASIST + replay", ["original", "replay"]),
     "4": ("Multi-window AASIST + replay", ["multi_window", "replay"]),
+    "5": ("wav2vec 2.0 + replay", ["wav2vec2", "replay"]),
 }
-DETECTOR_NAMES = {"original": "AASIST, original", "multi_window": "AASIST, multi-window", "replay": "LFCC-GMM replay"}
+DETECTOR_NAMES = {"original": "AASIST, original", "multi_window": "AASIST, multi-window", "wav2vec2": "wav2vec 2.0",
+                  "replay": "LFCC-GMM replay"}
 CATEGORY_NAMES = {"genuine": "Genuine", "impostor": "Impostor", "ai_clone": "AI clone", "replay": "Replay",
                   "replay_ai": "Replayed AI clone"}
-COLORS = {"original": "#257de0", "multi_window": "#f47230", "replay": "#6a4ce2"}
+COLORS = {"original": "#257de0", "multi_window": "#f47230", "wav2vec2": "#2a7a52", "replay": "#6a4ce2"}
 CAT_COLORS = {"genuine": "#2a7a52", "impostor": "#257de0", "replay": "#f47230", "ai_clone": "#6a4ce2",
               "replay_ai": "#6a4ce2"}
 INK, INK_2, GRID, AXIS, MARK = "#191919", "#666666", "#e7e7e7", "#c2c2c2", "#b8860b"
@@ -56,10 +60,10 @@ INK, INK_2, GRID, AXIS, MARK = "#191919", "#666666", "#e7e7e7", "#c2c2c2", "#b88
 # ---------------------------------------------------------------- scoring
 def measure(recordings, aggregation):
     """Everything that doesn't depend on the split: raw scores, features and timings."""
-    detect.warm_up(), verify.warm_up(), liveness.warm_up()
+    [detect.warm_up(m) for m in SPOOF_METHODS], verify.warm_up(), liveness.warm_up()
     n = len(recordings)
-    s = {k: np.full(n, np.nan) for k in ("phrase", "speaker", "original", "multi_window")}
-    t = {k: np.full(n, np.nan) for k in ("phrase", "speaker", "original", "multi_window", "replay")}
+    s = {k: np.full(n, np.nan) for k in ("phrase", "speaker", *SPOOF_METHODS)}
+    t = {k: np.full(n, np.nan) for k in ("phrase", "speaker", *SPOOF_METHODS, "replay")}
     frames, learn, lfcc_cfg, gmm_cfg = [], [], LfccConfig(), replay.GmmConfig()
     for i, r in enumerate(datasets.progress(recordings, "Scoring")):
         def timed(key, fn):
@@ -70,7 +74,7 @@ def measure(recordings, aggregation):
         s["phrase"][i] = liveness.match(r.phrase, timed("phrase", lambda: liveness.transcribe(r.path)))
         s["speaker"][i] = timed("speaker", lambda: verify.similarity(
             verify.embed(preprocess(r.path)), load_voiceprint(r.claimed)))
-        for m in ("original", "multi_window"):
+        for m in SPOOF_METHODS:
             s[m][i] = timed(m, lambda: detect.analyze(r.path, m, aggregation)).score
         frames.append(timed("replay", lambda: replay.features(load_untrimmed(r.path), lfcc_cfg, gmm_cfg.speech_only)))
         learn.append(replay.training_features(load_untrimmed(r.path), lfcc_cfg, gmm_cfg))
@@ -85,7 +89,8 @@ def judge(recordings, scores, times, frames, split, lfcc_cfg, gmm_cfg):
     fit_ok = live | replayed  # file-upload clones never went through a loudspeaker
     ai = np.array([r.label in datasets.AI for r in recordings])
     scores["replay"] = np.full(len(recordings), np.nan)
-    thresholds = {k: np.full(len(recordings), np.nan) for k in ("original", "multi_window", "replay")}
+    thresholds = {k: np.full(len(recordings), np.nan) for k in (*SPOOF_METHODS, "replay")}
+    thresholds["wav2vec2"][:] = config.SPOOF_THRESHOLDS["wav2vec2"]
     for test in datasets.progress(split, "Cross-validation folds"):
         rest = np.setdiff1d(np.arange(len(recordings)), test)
         fit = rest[fit_ok[rest]]
@@ -134,7 +139,7 @@ def save(fig, out, name):
 def plot_distributions(out, recordings, scores, thresholds):
     labels = np.array([r.label for r in recordings])
     cats = [c for c in datasets.LABELS if (labels == c).any()]
-    fig, axes = plt.subplots(3, 1, figsize=(10, 9.5))
+    fig, axes = plt.subplots(len(DETECTOR_NAMES), 1, figsize=(10, 3.2 * len(DETECTOR_NAMES)))
     rng = np.random.default_rng(0)
     for ax, d in zip(axes, DETECTOR_NAMES):
         lo, hi = np.nanmin(thresholds[d]), np.nanmax(thresholds[d])
@@ -154,7 +159,7 @@ def plot_distributions(out, recordings, scores, thresholds):
     save(fig, out, "score_distributions.png")
 
 
-def plot_roc(out, live_scores, attack_scores, attack_name):
+def plot_roc(out, live_scores, attack_scores, attack_name, file):
     fig, ax = plt.subplots(figsize=(6.6, 6.2))
     ax.plot([0, 1], [0, 1], color=AXIS, linewidth=1.5, linestyle=(0, (4, 3)), zorder=1)
     ax.text(0.62, 0.57, "guessing", color=INK_2, fontsize=10, rotation=43)
@@ -168,11 +173,11 @@ def plot_roc(out, live_scores, attack_scores, attack_name):
     style(ax, "both")
     title(ax, f"ROC: live people vs. {attack_name.lower()}")
     ax.legend(loc="lower right", frameon=False, fontsize=10, labelcolor=INK)
-    save(fig, out, "roc_curves.png")
+    save(fig, out, file)
 
 
 def plot_error_curves(out, live_scores, attack_scores, thresholds, attack_name):
-    fig, axes = plt.subplots(1, 3, figsize=(13, 4.2), sharey=True)
+    fig, axes = plt.subplots(1, len(DETECTOR_NAMES), figsize=(4.3 * len(DETECTOR_NAMES), 4.2), sharey=True)
     for ax, (d, name) in zip(axes, DETECTOR_NAMES.items()):
         pooled = np.concatenate([live_scores[d], attack_scores[d]])
         t = np.linspace(pooled.min() - 0.5, pooled.max() + 0.5, 1500)
@@ -191,7 +196,7 @@ def plot_error_curves(out, live_scores, attack_scores, thresholds, attack_name):
 
 
 def plot_confusion(out, results):
-    fig, axes = plt.subplots(1, 4, figsize=(13, 3.7))
+    fig, axes = plt.subplots(1, len(EXPERIMENTS), figsize=(3.3 * len(EXPERIMENTS), 3.7))
     for ax, e in zip(axes, EXPERIMENTS):
         m = results[e]["overall"]
         grid = np.array([[m["tn"], m["fp"]], [m["fn"], m["tp"]]], dtype=float)
@@ -234,19 +239,19 @@ def plot_comparison(out, results, cats):
 
 def plot_runtime(out, times):
     parts = [("phrase", "Phrase (Whisper)", "#2a7a52"), ("speaker", "Speaker (ECAPA)", "#257de0"),
-             ("aasist", "Deepfake (AASIST)", "#f47230"), ("replay", "Replay (LFCC-GMM)", "#6a4ce2")]
+             ("deepfake", "Deepfake", "#f47230"), ("replay", "Replay (LFCC-GMM)", "#6a4ce2")]
     fig, ax = plt.subplots(figsize=(10, 3.4))
     for i, e in enumerate(EXPERIMENTS):
         used, left = EXPERIMENTS[e][1], 0.0
         for key, name, color in parts:
             if key == "replay" and "replay" not in used:
                 continue
-            v = times[used[0] if key == "aasist" else key].mean()
+            v = times[used[0] if key == "deepfake" else key].mean()
             ax.barh(i, v, left=left, height=0.55, color=color, edgecolor="white", linewidth=2, label=name if e == "3" else None)
             left += v
         ax.text(left + 0.02, i, f"{left:.2f} s", va="center", fontsize=10.5, color=INK)
-    ax.set_yticks(range(4), [f"{e}. {EXPERIMENTS[e][0]}" for e in EXPERIMENTS])
-    ax.set_ylim(3.6, -0.6)
+    ax.set_yticks(range(len(EXPERIMENTS)), [f"{e}. {EXPERIMENTS[e][0]}" for e in EXPERIMENTS])
+    ax.set_ylim(len(EXPERIMENTS) - 0.4, -0.6)
     ax.margins(x=0.1)
     style(ax)
     ax.tick_params(axis="y", labelcolor=INK, labelsize=11)
@@ -274,8 +279,8 @@ def report(recordings, scores, thresholds, times, results, cats, split_name, arg
         "# Pipeline comparison", "",
         f"Generated by `scripts/compare_pipelines.py` on {datetime.now():%Y-%m-%d %H:%M}. "
         f"{len(recordings)} app recordings: " + ", ".join(f"{(labels == c).sum()} {CATEGORY_NAMES[c].lower()}" for c in cats) + ".", "",
-        f"Held-out test: {split_name}. The replay model and both detector thresholds never see the recording being "
-        "judged. A login is let in only if every check in the configuration passes.", "",
+        f"Held-out test: {split_name}. The replay model and the AASIST and replay thresholds never see the recording "
+        "being judged. The wav2vec 2.0 threshold is the model's own (0), not chosen from any recording. A login is let in only if every check in the configuration passes.", "",
         f"The phrase ({config.LIVENESS_THRESHOLD}) and speaker ({config.VERIFY_THRESHOLD}) thresholds are fixed, and they were "
         "chosen using some of these same recordings, so the impostor column is probably a little optimistic.", "",
     ]
@@ -311,11 +316,11 @@ def report(recordings, scores, thresholds, times, results, cats, split_name, arg
             out.append(f"| {name} | {CATEGORY_NAMES[c]} | {np.median(thresholds[d]):+.2f} | {m['fn']} of {len(a)} ({ci(m['far_ci'])}) "
                        f"| {m['fp']} of {len(g)} ({ci(m['frr_ci'])}) | {pct(metrics.eer(g, a)[0])} | {metrics.roc_auc(g, a):.3f} "
                        f"| {times[d].mean():.3f} ± {times[d].std():.3f} s |")
-    out += ["", "AASIST is built to catch AI-generated speech, not replays, so its replay row shows a blind spot, not a defect. "
-            f"Its threshold is set so about {1 - MAX_FRR:.0%} of live people pass.", "",
+    out += ["", "AASIST and wav2vec 2.0 are built to catch AI-generated speech, not replays, so their replay rows show a blind "
+            f"spot, not a defect. The AASIST threshold is set so about {1 - MAX_FRR:.0%} of live people pass.", "",
             "## Charts", "", *[f"![{n}]({f})\n" for n, f in (
                 ("Logins let in", "performance_comparison.png"), ("Score distributions", "score_distributions.png"),
-                ("ROC curves", "roc_curves.png"), ("Error rates by threshold", "far_frr_curves.png"),
+                ("ROC curves, replays", "roc_curves.png"), *([("ROC curves, AI clones", "roc_curves_clones.png")] if set(cats) & datasets.AI else []), ("Error rates by threshold", "far_frr_curves.png"),
                 ("Confusion matrices", "confusion_matrices.png"), ("Runtime", "runtime.png"))]]
     return "\n".join(out) + "\n"
 
@@ -363,12 +368,13 @@ def main() -> None:
     with open(out / "recordings.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["recording_id", "label", "phrase_match", "speaker_score", "original_score", "original_threshold",
-                    "multi_window_score", "multi_window_threshold", "replay_score", "replay_threshold",
+                    "multi_window_score", "multi_window_threshold", "wav2vec2_score", "wav2vec2_threshold", "replay_score", "replay_threshold",
                     *[f"experiment_{e}" for e in EXPERIMENTS]])
         for i, r in enumerate(recordings):
             w.writerow([r.recording_id, r.label, *(round(float(x), 4) for x in (
                 scores["phrase"][i], scores["speaker"][i], scores["original"][i], thresholds["original"][i],
-                scores["multi_window"][i], thresholds["multi_window"][i], scores["replay"][i], thresholds["replay"][i])),
+                scores["multi_window"][i], thresholds["multi_window"][i], scores["wav2vec2"][i],
+                thresholds["wav2vec2"][i], scores["replay"][i], thresholds["replay"][i])),
                 *("ACCEPT" if passed[e][i] else "REJECT" for e in EXPERIMENTS)])
     with open(out / "summary.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
@@ -378,12 +384,15 @@ def main() -> None:
                 k, n = results[e]["accepted"][c]
                 w.writerow([e, name, c, k, n, *(round(x, 4) for x in metrics.wilson(k, n)), round(results[e]["time"].mean(), 3)])
 
-    # Detector charts need one attack group: replays, because that is what we have most of.
+    # Error-rate charts need one attack group: replays, because that is what we have most of.
     attack = np.array([r.label in datasets.REPLAYED for r in recordings])
     live_s = {d: scores[d][live] for d in DETECTOR_NAMES}
     attack_s = {d: scores[d][attack] for d in DETECTOR_NAMES}
     plot_distributions(out, recordings, scores, thresholds)
-    plot_roc(out, live_s, attack_s, "Replays")
+    plot_roc(out, live_s, attack_s, "Replays", "roc_curves.png")
+    ai = np.array([r.label in datasets.AI for r in recordings])
+    if ai.any():
+        plot_roc(out, live_s, {d: scores[d][ai] for d in DETECTOR_NAMES}, "AI clones", "roc_curves_clones.png")
     plot_error_curves(out, live_s, attack_s, thresholds, "Replays")
     plot_confusion(out, results)
     plot_comparison(out, results, cats)

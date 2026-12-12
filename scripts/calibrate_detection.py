@@ -1,4 +1,7 @@
-"""Pick the AASIST threshold from the team's own recordings.
+"""Pick an AASIST threshold from the team's own recordings.
+
+The app now uses wav2vec 2.0, whose threshold (0) is the model's own and needs no tuning. This
+is for comparisons, or to look at its scores with --method wav2vec2.
 
 Usage (from the repo root):
     python scripts/calibrate_detection.py data/raw
@@ -11,7 +14,7 @@ Use the ORIGINAL recordings, not data/processed: see pipeline/detect.py for why.
 Record the fakes through the same mic as the real clips, or the comparison is unfair.
 
 Add --method multi_window to calibrate the whole-recording version instead of the original
-(then also set AASIST_METHOD = "multi_window" in pipeline/config.py).
+(then also set DEEPFAKE_METHOD = "multi_window" in pipeline/config.py).
 
 The threshold is set so at least 95% of real clips pass, and as many fakes as
 possible are rejected. Run it again whenever new recordings come in.
@@ -85,7 +88,7 @@ def main() -> None:
     if all_fake:
         fake_ok = sum(s < threshold for s in all_fake)
         print(f"Fake clips rejected: {fake_ok} of {len(all_fake)}")
-    print(f"\nIn pipeline/config.py, set:  SPOOF_THRESHOLD = {threshold:.2f}")
+    print(f"\nIn pipeline/config.py, set:  SPOOF_THRESHOLDS[{method!r}] = {threshold:.2f}")
 
 
 if __name__ == "__main__":

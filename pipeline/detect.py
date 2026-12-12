@@ -1,19 +1,25 @@
-"""Spoof detection (AASIST): is this real human speech, or AI-generated?
+"""Deepfake detection: is this real human speech, or AI-generated?
 
-Give it the microphone recording exactly as captured, NOT one that has been through
+The app uses analyze(path), which runs the detector named by DEEPFAKE_METHOD in config.py:
+  wav2vec2       the current one, in pipeline/wav2vec.py
+  original       AASIST, the first one we used. Kept for before/after comparisons.
+  multi_window   AASIST on overlapping windows
+
+The rest of this file is AASIST.
+
+Give either one the microphone recording exactly as captured, NOT one that has been through
 preprocess.py. preprocess.py trims silence, and AASIST depends on that silence: trimming
 dropped our five real ASVspoof clips from about +5 to below 0. For the same reason, users
 should wait about a second before they start speaking.
 
-Two ways to score a recording:
-  spoof_score(path)   the original: one score for the first ~4 s. Kept as the baseline.
-  analyze(path)       multi-window: scores overlapping ~4 s windows across the whole
-                      recording, then combines them (or method="original" for the baseline).
+Two ways to score a recording with AASIST:
+  original       one score for the first ~4 s. spoof_score(path) is a shortcut for it.
+  multi_window   scores overlapping ~4 s windows across the whole recording, then combines them.
 
 Scores are raw network outputs (logits), not probabilities: only their order and the
 calibrated threshold mean anything.
 
-Needs the AASIST repo cloned to detection/aasist (see README).
+AASIST needs its repo cloned to detection/aasist (see README).
 """
 import importlib.util
 import json
@@ -25,9 +31,10 @@ import librosa
 import numpy as np
 import torch
 
+from pipeline import wav2vec
 from pipeline.audio import HOP, load_untrimmed, speech_mask
 from pipeline.config import (
-    AASIST_AGGREGATION, AASIST_METHOD, MIN_WINDOW_SPEECH, ROOT, SAMPLE_RATE, WINDOW_STRIDE_SECONDS,
+    AASIST_AGGREGATION, DEEPFAKE_METHOD, MIN_WINDOW_SPEECH, ROOT, SAMPLE_RATE, WINDOW_STRIDE_SECONDS,
 )
 
 AASIST_DIR = ROOT / "detection" / "aasist"
@@ -35,7 +42,8 @@ NUM_SAMPLES = 64600  # ~4 s at 16 kHz, the input length AASIST was trained on
 MAX_LEAD = 2.0  # seconds of silence kept before the first word
 BATCH = 8  # windows scored at once; keeps memory flat on long recordings
 
-METHODS = ("original", "multi_window")
+METHODS = ("wav2vec2", "original", "multi_window")
+NAMES = {"wav2vec2": "wav2vec 2.0", "original": "AASIST", "multi_window": "AASIST, whole recording"}
 AGGREGATIONS = {
     "mean": np.mean,
     "median": np.median,
@@ -46,7 +54,7 @@ AGGREGATIONS = {
 
 @dataclass(frozen=True)
 class SpoofResult:
-    """Every AASIST number for one recording. Higher = more likely real speech."""
+    """Every number for one recording. Higher = more likely real speech."""
     score: float                       # the one compared with the threshold
     method: str
     aggregation: str
@@ -142,23 +150,27 @@ def aggregate(scores, how: str = AASIST_AGGREGATION) -> float:
     return float(AGGREGATIONS[how](scores))
 
 
-def analyze(path, method: str = AASIST_METHOD, aggregation: str = AASIST_AGGREGATION) -> SpoofResult:
+def analyze(path, method: str = DEEPFAKE_METHOD, aggregation: str = AASIST_AGGREGATION) -> SpoofResult:
     """Score a recording and report every window."""
     if method not in METHODS:
         raise ValueError(f"Unknown method {method!r}. Choose from {', '.join(METHODS)}.")
     wav = load_untrimmed(path)
-    _model()  # load before timing, so the first recording isn't charged for it
+    warm_up(method)  # load before timing, so the first recording isn't charged for it
     started = time.perf_counter()
-    if method == "original":
-        windows, starts = _window(wav)[None], [0]
+    if method == "wav2vec2":
+        aggregation = "min"  # only matters over 20 s: one fake-sounding piece is enough to fail
+        scores = wav2vec.score_pieces(wav)
+        starts = np.cumsum([0, *(len(p) for p in wav2vec.pieces(wav)[:-1])])
+    elif method == "original":
+        scores, starts = _score_batch(_window(wav)[None]), [0]
     else:
         windows, starts = segment(wav)
-    scores = _score_batch(windows)
+        scores = _score_batch(windows)
     seconds = time.perf_counter() - started
     return SpoofResult(
         score=float(scores[0]) if method == "original" else aggregate(scores, aggregation),
         method=method,
-        aggregation="none" if method == "original" else aggregation,
+        aggregation="none" if len(scores) == 1 and method != "multi_window" else aggregation,
         window_scores=tuple(float(s) for s in scores),
         window_starts=tuple(s / SAMPLE_RATE for s in starts),
         mean=float(scores.mean()), median=float(np.median(scores)),
@@ -168,9 +180,9 @@ def analyze(path, method: str = AASIST_METHOD, aggregation: str = AASIST_AGGREGA
 
 
 def spoof_score(path) -> float:
-    """Original single-window bona fide score. Higher = more likely real speech."""
+    """Original single-window AASIST score. Higher = more likely real speech."""
     return analyze(path, method="original").score
 
 
-def warm_up() -> None:
-    _model()
+def warm_up(method: str = DEEPFAKE_METHOD) -> None:
+    (wav2vec.warm_up if method == "wav2vec2" else _model)()

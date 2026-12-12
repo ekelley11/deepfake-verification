@@ -1,13 +1,26 @@
 experiment,configuration,category,let_in,total,ci_low,ci_high,mean_seconds
-1,Original AASIST,genuine,32,35,0.7762,0.9704,2.885
-1,Original AASIST,impostor,1,21,0.0085,0.2267,2.885
-1,Original AASIST,replay,4,6,0.3,0.9032,2.885
-2,Multi-window AASIST,genuine,32,35,0.7762,0.9704,3.181
-2,Multi-window AASIST,impostor,1,21,0.0085,0.2267,3.181
-2,Multi-window AASIST,replay,4,6,0.3,0.9032,3.181
-3,Original AASIST + replay,genuine,32,35,0.7762,0.9704,2.908
-3,Original AASIST + replay,impostor,1,21,0.0085,0.2267,2.908
-3,Original AASIST + replay,replay,0,6,0.0,0.3903,2.908
-4,Multi-window AASIST + replay,genuine,32,35,0.7762,0.9704,3.204
-4,Multi-window AASIST + replay,impostor,1,21,0.0085,0.2267,3.204
-4,Multi-window AASIST + replay,replay,0,6,0.0,0.3903,3.204
+1,Original AASIST,genuine,37,43,0.7274,0.9344,3.159
+1,Original AASIST,impostor,1,23,0.0077,0.2099,3.159
+1,Original AASIST,ai_clone,2,2,0.3424,1.0,3.159
+1,Original AASIST,replay,6,9,0.3542,0.8794,3.159
+1,Original AASIST,replay_ai,1,4,0.0456,0.6994,3.159
+2,Multi-window AASIST,genuine,37,43,0.7274,0.9344,3.49
+2,Multi-window AASIST,impostor,1,23,0.0077,0.2099,3.49
+2,Multi-window AASIST,ai_clone,2,2,0.3424,1.0,3.49
+2,Multi-window AASIST,replay,6,9,0.3542,0.8794,3.49
+2,Multi-window AASIST,replay_ai,1,4,0.0456,0.6994,3.49
+3,Original AASIST + replay,genuine,37,43,0.7274,0.9344,3.184
+3,Original AASIST + replay,impostor,1,23,0.0077,0.2099,3.184
+3,Original AASIST + replay,ai_clone,2,2,0.3424,1.0,3.184
+3,Original AASIST + replay,replay,0,9,0.0,0.2992,3.184
+3,Original AASIST + replay,replay_ai,0,4,0.0,0.4899,3.184
+4,Multi-window AASIST + replay,genuine,37,43,0.7274,0.9344,3.515
+4,Multi-window AASIST + replay,impostor,1,23,0.0077,0.2099,3.515
+4,Multi-window AASIST + replay,ai_clone,2,2,0.3424,1.0,3.515
+4,Multi-window AASIST + replay,replay,0,9,0.0,0.2992,3.515
+4,Multi-window AASIST + replay,replay_ai,0,4,0.0,0.4899,3.515
+5,wav2vec 2.0 + replay,genuine,37,43,0.7274,0.9344,4.432
+5,wav2vec 2.0 + replay,impostor,1,23,0.0077,0.2099,4.432
+5,wav2vec 2.0 + replay,ai_clone,0,2,0.0,0.6576,4.432
+5,wav2vec 2.0 + replay,replay,0,9,0.0,0.2992,4.432
+5,wav2vec 2.0 + replay,replay_ai,0,4,0.0,0.4899,4.432

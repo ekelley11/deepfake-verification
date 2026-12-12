@@ -1,8 +1,8 @@
 """Score labeled recordings with the detectors and save one CSV row per recording.
 
 Usage (from the repo root):
-    .venv\\Scripts\\python scripts/evaluate_detection.py                         app recordings, original AASIST
-    .venv\\Scripts\\python scripts/evaluate_detection.py --detectors original multi_window replay
+    .venv\\Scripts\\python scripts/evaluate_detection.py                         app recordings, the app's detector
+    .venv\\Scripts\\python scripts/evaluate_detection.py --detectors wav2vec2 original multi_window replay
     .venv\\Scripts\\python scripts/evaluate_detection.py --source local           data/genuine, data/ai_clone, ...
     .venv\\Scripts\\python scripts/evaluate_detection.py --source asvspoof2021 --detectors replay --limit 2000
 
@@ -29,7 +29,7 @@ from pipeline import config, datasets, detect, metrics, replay  # noqa: E402
 
 OUT_DIR = ROOT / "experiments" / "evaluation"
 # What each detector is supposed to catch. Being fooled by anything else isn't its failure.
-TARGETS = {"original": datasets.AI, "multi_window": datasets.AI, "replay": datasets.REPLAYED}
+TARGETS = {"wav2vec2": datasets.AI, "original": datasets.AI, "multi_window": datasets.AI, "replay": datasets.REPLAYED}
 FIELDS = ["detector", "recording_id", "label", "speaker_id", "duration_s", "recording_device", "playback_device",
           "ai_model", "score", "threshold", "predicted", "correct", "inference_s", "n_windows", "window_scores",
           "window_mean", "window_median", "window_min", "window_max", "window_std", "in_training", "error"]
@@ -98,9 +98,9 @@ def summarize(rows: list[dict], detector: str) -> None:
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--source", choices=["app", "local", "asvspoof2019", "asvspoof2021"], default="app")
-    p.add_argument("--detectors", nargs="+", choices=list(TARGETS), default=["original"])
+    p.add_argument("--detectors", nargs="+", choices=list(TARGETS), default=[config.DEEPFAKE_METHOD])
     p.add_argument("--aggregation", choices=list(detect.AGGREGATIONS), default=config.AASIST_AGGREGATION)
-    p.add_argument("--spoof-threshold", type=float, default=config.SPOOF_THRESHOLD)
+    p.add_argument("--spoof-threshold", type=float, help="instead of the ones in pipeline/config.py")
     p.add_argument("--limit", type=int, default=0, help="at most this many live and this many attack recordings")
     p.add_argument("--output", type=Path)
     args = p.parse_args()
@@ -125,7 +125,8 @@ def main() -> None:
 
     rows = []
     for detector in args.detectors:
-        threshold = replay_threshold if detector == "replay" else args.spoof_threshold
+        threshold = (replay_threshold if detector == "replay" else config.SPOOF_THRESHOLDS[detector]
+                     if args.spoof_threshold is None else args.spoof_threshold)
         rows += [run(r, detector, threshold, args.aggregation, trained_on)
                  for r in datasets.progress(recordings, detector)]
     out = args.output or OUT_DIR / f"{args.source}_scores.csv"

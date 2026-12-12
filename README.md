@@ -4,7 +4,7 @@ A voice login web app. Every login attempt must pass four checks:
 
 1. **Phrase (liveness):** did the person say the random sentence shown on screen? (Whisper)
 2. **Speaker match:** is this the enrolled person? (ECAPA-TDNN via SpeechBrain)
-3. **Deepfake detection:** is this human speech, not AI-generated? (AASIST)
+3. **Deepfake detection:** is this human speech, not AI-generated? (wav2vec 2.0)
 4. **Replay detection:** did it come from a person, not a loudspeaker? (LFCC-GMM, trained by us)
 
 Access is granted only if all four pass. If a check fails to run, the answer is no. The app
@@ -18,11 +18,11 @@ How it all works, in plain words and in detail: [`docs/detection.md`](docs/detec
 app.py           The web app (Gradio): Enroll and Log in tabs
 pipeline/        The checks and settings
                    config.py (thresholds), enroll.py, verify.py (speaker), liveness.py (phrase),
-                   challenge.py (one-time sentences), detect.py (AASIST), features.py + replay.py
-                   (LFCC-GMM), decision.py, attempt_log.py, datasets.py, metrics.py
+                   challenge.py (one-time sentences), detect.py + wav2vec.py (deepfake),
+                   features.py + replay.py (LFCC-GMM), decision.py, attempt_log.py, datasets.py, metrics.py
 scripts/         Train, calibrate and evaluate (listed under "Train, calibrate, evaluate")
 tests/           Automated tests (made-up sounds only)
-experiments/     login_log.csv (scores of every attempt), results.md, comparison/ (the four-setup test)
+experiments/     login_log.csv (scores of every attempt), results.md, comparison/ (the five-setup test)
 preprocessing/   Audio preprocessing: mono, 16 kHz resample, silence trim, normalize
 verification/    Stand-alone ECAPA-TDNN inference test
 detection/       Stand-alone AASIST inference test (+ the cloned AASIST repo, not committed)
@@ -46,7 +46,15 @@ python -m venv .venv
 Always run scripts with `.venv\Scripts\python` (as below). Plain `pip`/`python` can
 silently use your system Python instead of the project environment.
 
-Then fetch the AASIST code and pretrained weights (one time):
+The models download by themselves the first time the app starts. The deepfake detector is
+**1.27 GB**, so do this on good Wi-Fi before a demo. It goes to `.cache\huggingface` in your user
+folder, and the app works offline after that. To download it ahead of time:
+
+```powershell
+.venv\Scripts\python -c "from pipeline import wav2vec; wav2vec.warm_up(); print('ready')"
+```
+
+Optional: our first deepfake detector, AASIST, is only needed to rerun the before/after comparison:
 
 ```powershell
 git clone https://github.com/clovaai/aasist.git detection/aasist
@@ -105,9 +113,9 @@ can mistake for synthetic speech.
 |---|---|
 | `scripts/train_replay.py` | Trains the replay detector |
 | `scripts/calibrate_replay.py` | Sets its threshold, using recordings it hasn't seen |
-| `scripts/compare_pipelines.py` | Compares four setups on held-out recordings; writes `experiments/comparison/` |
+| `scripts/compare_pipelines.py` | Compares five setups on held-out recordings; writes `experiments/comparison/` |
 | `scripts/evaluate_detection.py` | Scores every recording with each detector into one CSV |
-| `scripts/calibrate_detection.py` | Suggests `SPOOF_THRESHOLD` for AASIST |
+| `scripts/calibrate_detection.py` | Suggests a threshold for AASIST (the current detector doesn't need it) |
 | `scripts/calibrate.py` | Suggests `VERIFY_THRESHOLD` for speaker match |
 | `scripts/analyze_results.py` | Re-scores the login log into `experiments/results.md` and a chart |
 | `scripts/test_pitch_robustness.py` | Checks the replay detector on higher-pitched voices (simulated) |
@@ -129,8 +137,8 @@ They check that the software works, not how accurate the detectors are.
 |---|---|---|---|---|
 | Phrase | Whisper `base.en` (encoder-decoder transformer) | 16 kHz audio | Transcribes the attempt; passes if at least 85% of the challenge sentence's words match. A recording made earlier says the wrong sentence. | 680,000 hours of web audio |
 | Speaker match | ECAPA-TDNN | 16 kHz audio, silence trimmed | Turns speech into a 192-number voiceprint; compares it with the enrolled voiceprint (average of 3 clips) by cosine similarity. | VoxCeleb 1 + 2: about 7,000 celebrities |
-| Deepfake detection | AASIST | ~4 s of raw 16 kHz waveform | A learnable filter bank feeds graph attention over frequency bands (spectral cues) and over time segments (temporal cues), which are then combined. Scores how likely the audio is real speech. | ASVspoof 2019 LA: real speech and 19 text-to-speech / voice-conversion systems |
-| Replay detection | LFCC-GMM (two Gaussian mixture models) | 60 spectral numbers per 30 ms frame | Compares how well a "live" model and a "replayed" model explain the sound. Main cue: small loudspeakers lose the bass and change the highs. | Our own 50 live recordings and 6 replays |
+| Deepfake detection | wav2vec 2.0 large, trained to spot fakes | The whole recording, raw 16 kHz waveform | A 24-layer transformer turns the sound into features, averages them over time, and gives a "real" and a "fake" score. We use real minus fake. | First, general speech. Then about 56,000 hours of real and 18,000 hours of fake speech from many tools |
+| Replay detection | LFCC-GMM (two Gaussian mixture models) | 60 spectral numbers per 30 ms frame | Compares how well a "live" model and a "replayed" model explain the sound. Main cue: small loudspeakers lose the bass and change the highs. | Our own 56 live recordings and 6 replays |
 
 ## Chosen thresholds (`pipeline/config.py`)
 
@@ -140,47 +148,56 @@ A score at or above the threshold passes.
 |---|---|---|
 | `LIVENESS_THRESHOLD` | 0.85 | At most one wrong word in nine. |
 | `VERIFY_THRESHOLD` | 0.45 | The right person scored 0.46–0.80 (33 recordings) and the wrong person at most 0.43 (116 comparisons). The margin is thin. |
-| `SPOOF_THRESHOLD` | −5.5 | 48 of 50 live recordings pass. The earlier −2.5 refused 31 of 50. It stops only obvious fakes, and has to be re-set once AI clones are recorded. |
-| Replay | +0.33 | Saved inside the trained model. Halfway between the lowest live score (+4.58) and the highest replay score (−3.93) on held-out recordings. |
+| `SPOOF_THRESHOLD` | 0 | The model's own line between "more likely fake" and "more likely real". Not tuned on our recordings. |
+| Replay | about +0.48 | Saved inside the trained model, so it changes when you retrain. Halfway between live and replayed scores on held-out recordings. |
 
 ## Attack evaluation
 
-56 recordings made through the app on Dec 11. Each was judged by a replay model and deepfake
-threshold that never saw it (cross-validation). Ranges are 95% confidence intervals.
+81 recordings made through the app on Dec 11 and 12. The replay model and its threshold never saw
+the recording being judged (cross-validation), and the deepfake threshold wasn't chosen from our
+recordings at all. Ranges are 95% confidence intervals.
 
-| | Genuine let in | Impostors let in | Replays let in |
-|---|---|---|---|
-| Without the replay check | 30 of 33 (76–97%) | 0 of 17 (0–18%) | 4 of 6 (30–90%) |
-| **With it (the app now)** | 30 of 33 (76–97%) | 0 of 17 (0–18%) | **0 of 6 (0–39%)** |
+| Let in | Genuine | Impostors | Replays | AI clones, uploaded | AI clones, played out loud |
+|---|---|---|---|---|---|
+| Phrase + speaker + AASIST | 37 of 43 (73–93%) | 1 of 23 (1–21%) | 6 of 9 (35–88%) | 2 of 2 (34–100%) | 1 of 4 (5–70%) |
+| + replay check | 37 of 43 (73–93%) | 1 of 23 (1–21%) | **0 of 9 (0–30%)** | 2 of 2 (34–100%) | **0 of 4 (0–49%)** |
+| **+ wav2vec 2.0 instead of AASIST (the app now)** | 37 of 43 (73–93%) | 1 of 23 (1–21%) | 0 of 9 (0–30%) | **0 of 2 (0–66%)** | 0 of 4 (0–49%) |
 
 ![Logins let in by each setup](experiments/comparison/performance_comparison.png)
 
 Full report: [`experiments/comparison/report.md`](experiments/comparison/report.md). Every login
-the team has made, including the early ones: [`experiments/results.md`](experiments/results.md).
+with saved audio, judged by the current app: [`experiments/results.md`](experiments/results.md).
 
 **What was detected**
-- **Impostors** (another member's real voice): all 17 were refused by speaker match.
-- **Replays** of the correct sentence: all 6 were refused by the replay check. Four of them
-  passed every other check.
-- **Two AI clones** (Dec 6) score 0.21 and 0.24 on speaker match, so today's 0.45 refuses them.
+- **AI clones** (XTTS-v2 and Chatterbox): the deepfake check refused all 6 attempts, whether
+  uploaded or played out loud. It scored them −10.6 to −0.8, and 65 of 66 live recordings above +0.9.
+- **Replays** of the correct sentence: all 9 were refused by the replay check. Six of them passed
+  every other check.
+- **Impostors** (another member's real voice): 22 of 23 were refused.
 
 **What got through, and why**
-- **Replays got through until we added a replay check.** AASIST only learned AI-generated speech,
-  and a replay is a real voice. Its scores for replays are no better than guessing (AUC 0.52).
-- **One AI clone got in on Dec 6**, when the speaker threshold was 0.20.
-- **AASIST is weak on our laptop mic.** It learned from clean studio recordings, and our live
-  speech scores far lower. A threshold loose enough for us lets 4 of 5 benchmark fakes pass.
+- **AI clones got through until we replaced the deepfake detector.** AASIST learned from fakes made
+  in 2019 or earlier and rated our clones *above* live people (AUC 0.24 and 0.31, where 0.5 is
+  guessing). No threshold could have fixed that, so we switched to a model trained on many more tools.
+- **Replays got through until we added a replay check.** A replay is a real voice, so a deepfake
+  detector lets it pass. The new one does too: 9 of 9.
+- **One impostor attempt was let in** (Dec 11, 6:55 PM). Its audio matches the claimed person's
+  voiceprint (0.59), so it may be a genuine login with the wrong label. It is counted as an error here.
+- **Six genuine logins were refused:** three for the phrase, two for speaker match, and one by the
+  deepfake check. One of the speaker mismatches scored only 0.09, so it may be mislabeled too.
 
 **Limits of this evaluation**
-- **No AI clones have been recorded through the current app**, so we can't say how well it
-  catches them.
-- Six replays is few, all into one laptop. The true rate of replays getting in could be up to 39%.
+- **Six clone attempts is very few**, from two people and two tools. Up to 66% of uploaded clones and
+  49% of played ones could still be getting in.
+- Played clones scored close to the line (−3.0 to −0.8), so a better clone might pass the deepfake
+  check. The replay check is the second line of defense.
+- All replays went into one laptop.
 - The speaker threshold was chosen using some of these recordings.
 - Six logins first marked Genuine were relabeled Impostor after their audio matched a different
-  member's voiceprint. The Dec 6 audio was not saved, so labels from that day can't be checked.
+  member's voiceprint.
 
-**Next steps:** record AI clones (uploaded and played) and more replays on different devices,
-retrain, and re-set `SPOOF_THRESHOLD`.
+**Next steps:** record more clones, from more people and more tools, and more replays on
+different devices.
 
 ## Inference tests
 
@@ -196,7 +213,8 @@ retrain, and re-set `SPOOF_THRESHOLD`.
 |---|---|---|
 | Speaker verification | ECAPA-TDNN (`speechbrain/spkrec-ecapa-voxceleb`) | Desplanques, Thienpondt, Demuynck. *ECAPA-TDNN: Emphasized Channel Attention, Propagation and Aggregation in TDNN Based Speaker Verification.* Interspeech 2020. |
 | Toolkit | SpeechBrain | Ravanelli et al. *SpeechBrain: A General-Purpose Speech Toolkit.* arXiv:2106.04624, 2021. |
-| Spoof detection | AASIST (pretrained on ASVspoof 2019 LA) | Jung et al. *AASIST: Audio Anti-Spoofing using Integrated Spectro-Temporal Graph Attention Networks.* ICASSP 2022. |
+| Deepfake detection | wav2vec 2.0 (`nii-yamagishilab/wav2vec-large-anti-deepfake`, CC BY-NC-SA 4.0) | Ge, Wang, Liu, Yamagishi. *Post-training for Deepfake Speech Detection.* arXiv:2506.21090, 2025. |
+| Deepfake detection, first version | AASIST (pretrained on ASVspoof 2019 LA) | Jung et al. *AASIST: Audio Anti-Spoofing using Integrated Spectro-Temporal Graph Attention Networks.* ICASSP 2022. |
 | Replay detection | LFCC-GMM, trained on our recordings (settings based on the ASVspoof 2021 baseline) | Sahidullah, Kinnunen, Hanilçi. *A Comparison of Features for Synthetic Speech Detection.* Interspeech 2015. Baseline: Yamagishi et al. *ASVspoof 2021: accelerating progress in spoofed and deepfake speech detection.* ASVspoof 2021 Workshop. |
 | Liveness (speech to text) | Whisper (`base.en`) | Radford, Kim, Xu, Brockman, McLeavey, Sutskever. *Robust Speech Recognition via Large-Scale Weak Supervision.* ICML 2023. |
 | Benchmark data | ASVspoof 2019 Logical Access | Wang et al. *ASVspoof 2019: A large-scale public database of synthesized, converted and replayed speech.* Computer Speech & Language, 2020. |

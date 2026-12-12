@@ -19,11 +19,17 @@ SAMPLE_RATE = 16000
 # the wrong person at most 0.434 (116 comparisons), so 0.45 splits them with a thin margin.
 VERIFY_THRESHOLD = 0.45
 
-# Spoof detection: AASIST bona fide score. We have no AI clones recorded through the app, so
-# this can't be tuned to catch them: it is set where 48 of our 50 live Dec 11 recordings pass
-# (they scored -7.0 to +1.3). The earlier -2.5 refused 31 of those 50. At this level AASIST
-# only stops very obvious fakes. Re-set it once clones have been recorded.
-SPOOF_THRESHOLD = -5.5
+# Deepfake detection. Which detector decides:
+#   "wav2vec2"       wav2vec 2.0 (pipeline/wav2vec.py). Used since Dec 12.
+#   "original"       AASIST, first ~4 s. It scored our XTTS and Chatterbox clones HIGHER than
+#   "multi_window"   AASIST, whole recording.    live people, so no threshold could catch them.
+DEEPFAKE_METHOD = "wav2vec2"
+# wav2vec2: 0 is the model's own line between "more likely fake" and "more likely real". It was
+# not tuned on our recordings. Our 6 clone attempts scored -10.6 to -0.8, and 65 of 66 live
+# recordings scored +1.0 to +10.5 (the other: -2.4).
+# AASIST: set where about 95% of live recordings pass. It stops only very obvious fakes.
+SPOOF_THRESHOLDS = {"wav2vec2": 0.0, "original": -5.5, "multi_window": -5.5}
+SPOOF_THRESHOLD = SPOOF_THRESHOLDS[DEEPFAKE_METHOD]
 
 # Liveness: share of the challenge sentence's words Whisper must hear. Genuine logins
 # matched 1.00 or 0.89, plus 4 below 0.75, so 0.85 (at most one wrong word of nine)
@@ -35,8 +41,7 @@ LIVENESS_THRESHOLD = 0.85
 MIN_SPEECH_SECONDS = 1.5   # less speech than this: ask for another recording
 MAX_CLIPPED_SHARE = 0.01   # more samples than this stuck at full volume: distorted
 
-# ---------------------------------------------------------------- AASIST windows
-AASIST_METHOD = "original"        # "original" (first ~4 s) or "multi_window" (whole recording)
+# ---------------------------------------------------------------- AASIST windows (comparisons only)
 AASIST_AGGREGATION = "mean"       # multi_window only: "mean", "median", "min" or "max"
 WINDOW_STRIDE_SECONDS = 2.0       # ~4 s windows every 2 s = 50% overlap
 MIN_WINDOW_SPEECH = 1.0           # skip windows with less speech (seconds)

@@ -42,23 +42,23 @@ asks, "which group does this sound more like?" Above zero means live, below zero
 | Before | Now |
 |---|---|
 | Three checks | Four: phrase, speaker, deepfake, replay |
-| AASIST looked at the first 4 seconds | The same by default. Can also look at the whole recording (`multi_window`) |
+| AASIST decides what is a deepfake | wav2vec 2.0 decides (Dec 12). AASIST rated our AI clones *above* live people, so no threshold could catch them |
+| The deepfake check heard the first 4 seconds | It hears the whole recording |
 | A sentence could be used again and never expired | Each sentence works once, for 90 seconds, in one browser session |
 | Audio files could be uploaded at login | Microphone only. Uploads need `--experimental` |
 | A quiet or distorted recording got a score | The app asks for another recording |
-| Deepfake threshold −2.5 refused 31 of 50 live recordings | −5.5 refuses 2 of 50 |
+| Deepfake threshold tuned on our recordings (−2.5, then −5.5) | 0, the model's own dividing line, not tuned on anything of ours |
 | Log: 9 columns | The same 9 first, then 15 more. Old logs are upgraded without losing rows |
 
-`spoof_score()`, `check_phrase()` and the existing scripts still work. `spoof_score()` gave
-exactly the same numbers before and after on 20 recordings.
+To go back to AASIST, set `DEEPFAKE_METHOD = "original"` in `pipeline/config.py`.
 
 ---
 
 ## 3. Technical explanation, for the report
 
 Every detector uses the same convention: **a higher score means more genuine, and a score at
-or above the threshold passes.** Scores are not probabilities. AASIST outputs a raw network
-value (a logit) and the replay detector outputs a log-likelihood ratio.
+or above the threshold passes.** Scores are not probabilities. The deepfake detector outputs
+the difference between two raw network values (logits) and the replay detector outputs a log-likelihood ratio.
 
 ### 3.1 Why AI detection and replay detection are separate
 
@@ -68,21 +68,49 @@ A replay is real human speech, so it has none of the synthesis artifacts AASIST 
 it has is the fingerprint of an extra recording, loudspeaker, and room. ASVspoof treats replay as
 its own task (*Physical Access*) for the same reason.
 
-Our recordings show this: against replays, AASIST's AUC is 0.52, where 0.50 is guessing.
+Our recordings show this: against replays, AASIST's AUC is 0.57, where 0.50 is guessing.
 
-### 3.2 AASIST, and scoring several windows
+### 3.2 The deepfake detector: wav2vec 2.0
+
+**How it works.** wav2vec 2.0 is a large network (24 transformer layers, 317 million numbers)
+that first learned how speech sounds by filling in hidden parts of ordinary recordings. The
+National Institute of Informatics in Japan then trained it further on about 56,000 hours of real
+and 18,000 hours of fake speech, and published it as
+[wav2vec-large-anti-deepfake](https://huggingface.co/nii-yamagishilab/wav2vec-large-anti-deepfake).
+For each recording:
+
+1. Scale the 16 kHz waveform to a standard volume.
+2. Turn every 20 ms into 1,024 numbers that describe the sound in context.
+3. Average them over the recording, and let one last layer give a "fake" and a "real" score.
+4. Our score is real minus fake. Below 0, the model thinks fake is more likely.
+
+**Why it replaced AASIST.** AASIST learned from fakes made in 2019 or earlier. It gave our
+XTTS-v2 and Chatterbox clones *higher* scores than live people. The new model heard many more
+tools during training. In its authors' test on real-world deepfakes (*In-the-Wild*), its error rate
+was 1.9%, against 43% for AASIST. On a harder set (*Deepfake-Eval-2024*) it was 33%, so
+it is not a complete answer either. XTTS and Chatterbox are not named in its training list.
+
+**How we run it.** The authors load it with a package that is hard to install on Windows. We put
+the same published weights into torchaudio's built-in copy of the network. Loading is strict:
+if any part of the model is missing, the check fails and the login is refused. Recordings over 20
+seconds are scored in pieces, and the lowest piece counts.
+
+### 3.2b AASIST, our first detector
+
+Kept for the before/after comparison.
+
 
 AASIST takes 64,600 samples of raw audio (4.04 s at 16 kHz). Learned filters turn the waveform
 into a time-frequency map. Graph attention then looks for artifacts across frequency bands and
 across time, and combines both. The network has two outputs, and we use the bona fide one.
 
-- **`original`** (default): the first 4.04 s. Shorter recordings are repeated to fill the window.
+- **`original`**: the first 4.04 s. Shorter recordings are repeated to fill the window.
 - **`multi_window`:** 4.04 s windows about every 2 s, evenly spaced so the last one ends where the
   recording ends. Windows with under 1 s of speech are skipped. The result keeps every window's
   score plus the mean, median, minimum, maximum and standard deviation. `AASIST_AGGREGATION`
   picks the one used for the decision.
 
-`original` stays the default because `multi_window` didn't change any login result. Our logins
+`multi_window` didn't change any login result. Our logins
 are about 4.5 s long, so the windows almost completely overlap. It would matter for longer
 recordings with a fake part in the middle.
 
@@ -131,8 +159,8 @@ heard, the lowest live score at +8 semitones went from −4.1 without the copies
 |---|---|---|
 | Phrase | 0.85 | At most one wrong word in a nine-word sentence |
 | Speaker | 0.45 | The right person scored 0.46 to 0.80 (33 recordings). The wrong person scored at most 0.43 (116 comparisons) |
-| Deepfake | −5.5 | Set so about 95% of live people pass. It could not be tuned to catch clones because we have no recordings of them |
-| Replay | +0.33 | Halfway between the lowest live score (+4.58) and the highest replay score (−3.93), using only recordings the model had not seen |
+| Deepfake | 0 | The model's own line between "fake is more likely" and "real is more likely". Not chosen from our recordings, so our clone results are a fair test of it |
+| Replay | about +0.48 | Halfway between live and replayed scores, using only recordings the model had not seen. It changes when the model is retrained |
 
 The replay threshold is saved inside the model file. `REPLAY_THRESHOLD` in `pipeline/config.py`
 overrides it.
@@ -165,31 +193,42 @@ missing, but it never shows "Access granted".
 
 ## 4. Results
 
-56 recordings made through the app on one laptop on Dec 11: 33 genuine, 17 impostor, 6 replays.
-The same recordings are used for all four setups. Ranges are 95% confidence intervals.
+81 recordings made through the app on one laptop on Dec 11 and 12: 43 genuine, 23 impostor,
+9 replays, 2 AI clones uploaded and 4 AI clones played out loud. All five setups are tested on the
+same recordings. Ranges are 95% confidence intervals.
 
-| Setup | Genuine let in | Impostors let in | Replays let in | Time per login |
+| Logins let in | Genuine | Impostors | Replays | Clones, uploaded | Clones, played |
+|---|---|---|---|---|---|
+| 1. Original AASIST | 37 of 43 (73–93%) | 1 of 23 (1–21%) | 6 of 9 (35–88%) | 2 of 2 (34–100%) | 1 of 4 (5–70%) |
+| 2. Multi-window AASIST | 37 of 43 (73–93%) | 1 of 23 (1–21%) | 6 of 9 (35–88%) | 2 of 2 (34–100%) | 1 of 4 (5–70%) |
+| 3. Original AASIST + replay | 37 of 43 (73–93%) | 1 of 23 (1–21%) | 0 of 9 (0–30%) | 2 of 2 (34–100%) | 0 of 4 (0–49%) |
+| 4. Multi-window AASIST + replay | 37 of 43 (73–93%) | 1 of 23 (1–21%) | 0 of 9 (0–30%) | 2 of 2 (34–100%) | 0 of 4 (0–49%) |
+| **5. wav2vec 2.0 + replay (the app)** | 37 of 43 (73–93%) | 1 of 23 (1–21%) | 0 of 9 (0–30%) | **0 of 2 (0–66%)** | 0 of 4 (0–49%) |
+
+The two deepfake detectors on their own, live people against each kind of clone:
+
+| Detector | AUC, uploaded clones | AUC, played clones | Clones it lets pass | Live people it refuses |
 |---|---|---|---|---|
-| 1. Original AASIST | 30 of 33 (76–97%) | 0 of 17 (0–18%) | 4 of 6 (30–90%) | about 1.3 s |
-| 2. Multi-window AASIST | 30 of 33 (76–97%) | 0 of 17 (0–18%) | 4 of 6 (30–90%) | about 1.4 s |
-| **3. Original AASIST + replay (the app)** | 30 of 33 (76–97%) | 0 of 17 (0–18%) | **0 of 6 (0–39%)** | about 1.3 s |
-| 4. Multi-window AASIST + replay | 30 of 33 (76–97%) | 0 of 17 (0–18%) | 0 of 6 (0–39%) | about 1.4 s |
+| AASIST | 0.24 | 0.31 | 6 of 6 | 3 of 66 |
+| wav2vec 2.0 | 1.00 | 0.99 | 0 of 6 | 1 of 66 |
 
-Leave-one-speaker-out gives the same counts.
+An AUC below 0.5 means the detector has it backwards: AASIST found our clones *more* real than us.
 
 ![Logins let in by each setup](../experiments/comparison/performance_comparison.png)
 
 ![Held-out scores](../experiments/comparison/score_distributions.png)
 
 **What this shows**
-- The replay check stopped the four replays that got past the other three checks, with no extra
-  genuine users refused and about 0.01 s of extra time.
-- Multi-window AASIST made no difference on recordings this short.
-- All three refused genuine logins failed the phrase check. One also failed AASIST.
+- Each part stops something the others miss: the replay check stops replays, and wav2vec 2.0 stops
+  clones that never touched a loudspeaker.
+- Switching to wav2vec 2.0 didn't refuse more genuine users: 37 of 43 either way. It adds about
+  1.3 seconds per login.
 
 **What this does not show**
-- **Nothing here measures AI clones.** We have no recordings of them.
-- Six replays is very few. The true rate of replays getting in could be as high as 39%.
+- **That the app stops AI clones in general.** Six attempts, two people and two tools is very few.
+
+Leaving out every recording of the test speaker gives the same counts for the app. Setups 1 and 3
+let in one more genuine login (38 of 43).
 
 All numbers and charts: [`experiments/comparison/report.md`](../experiments/comparison/report.md)
 and [`by_speaker/report.md`](../experiments/comparison/by_speaker/report.md).
@@ -198,20 +237,21 @@ and [`by_speaker/report.md`](../experiments/comparison/by_speaker/report.md).
 
 ## 5. Known limitations
 
-- **AI clones are untested through the current app.** On 10 benchmark recordings, AASIST ranked
-  every real one above every fake, but at −5.5 it lets 4 of the 5 fakes pass. On our laptop mic,
-  live speech scores so low that a stricter threshold would refuse the team. Treat AASIST as
-  a check that stops only obvious fakes until clones are recorded.
-- **The two AI clones tried on Dec 6** would be refused today by speaker match (0.21 and 0.24
-  against 0.45), not by AASIST.
-- **The replay detector has heard one setup:** six replays into one laptop. Other speakers,
+- **Played clones score close to the line** (−3.0 to −0.8), closer than uploaded ones (−10.6 and
+  −6.1). Playing and re-recording a clone hides some of its traces.
+- **One genuine login scored −2.4** and would be refused. Trying again usually works: the same
+  person scored +8.0 and +10.0 later that morning.
+- **New cloning tools** keep appearing, and no detector catches them all. On a hard public test
+  the new model's error rate was 33%.
+- **The replay detector has heard one setup:** replays into one laptop. Other speakers,
   especially large ones with good bass, may get past it.
 - **A fake fed straight into the computer** (a virtual microphone) never touches a loudspeaker, so
-  the replay check won't see it. The app can't tell a virtual microphone from a real one.
-- **High voices** may be refused. In the simulation, voices raised a full octave scored as low as −2.4.
+  the replay check won't see it. Only the deepfake check is left to catch it.
+- **High voices** may be refused by the replay check. In the simulation, voices raised a full octave
+  scored as low as −2.4.
 - **Choices made on the same data.** The speaker threshold and the pitch copies were chosen using
   some of these recordings, so those results are a little optimistic.
-- **Four speakers, one laptop, one day.** New people, microphones and rooms will score differently.
+- **Four speakers, one laptop, two days.** New people, microphones and rooms will score differently.
 
 ---
 
@@ -244,7 +284,7 @@ Run these in PowerShell, from the repo folder, one at a time. Setup is in the
 .venv\Scripts\python app.py --experimental
 ```
 
-**Run the four-setup comparison:**
+**Run the five-setup comparison** (needs the optional AASIST download):
 
 ```powershell
 .venv\Scripts\python scripts/compare_pipelines.py --split source
@@ -257,10 +297,10 @@ Run these in PowerShell, from the repo folder, one at a time. Setup is in the
 **Score every recording with each detector** (one CSV row each, in `experiments/evaluation/`):
 
 ```powershell
-.venv\Scripts\python scripts/evaluate_detection.py --detectors original multi_window replay
+.venv\Scripts\python scripts/evaluate_detection.py --detectors wav2vec2 original multi_window replay
 ```
 
-**Suggest an AASIST threshold:**
+**Suggest an AASIST threshold** (not needed for the current detector):
 
 ```powershell
 .venv\Scripts\python scripts/calibrate_detection.py experiments/audio/real experiments/audio/attacks/l2_clone
@@ -379,6 +419,10 @@ $env:ASVSPOOF2019_PA = "D:\asvspoof2019_pa"
 ## 9. References
 
 **Detectors and features**
+- Ge, Wang, Liu, Yamagishi. *Post-training for Deepfake Speech Detection.* arXiv:2506.21090, 2025.
+  Model (CC BY-NC-SA 4.0): <https://huggingface.co/nii-yamagishilab/wav2vec-large-anti-deepfake>
+- Baevski et al. *wav2vec 2.0: A Framework for Self-Supervised Learning of Speech
+  Representations.* NeurIPS 2020.
 - Jung et al. *AASIST: Audio Anti-Spoofing using Integrated Spectro-Temporal Graph Attention
   Networks.* ICASSP 2022. Code and weights: <https://github.com/clovaai/aasist>
 - Sahidullah, Kinnunen, Hanilçi. *A Comparison of Features for Synthetic Speech Detection.*
