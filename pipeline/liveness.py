@@ -65,6 +65,20 @@ def match(phrase: str, heard: str) -> float:
     return max(0.0, 1 - row[-1] / len(want))
 
 
+def match_all(phrases, heard: str) -> float:
+    """Match for one sentence, or for several read one after the other.
+
+    With several, the words heard are cut where the sentences fit best, and the worst
+    sentence's match is returned: reading only one of them well is not enough.
+    """
+    if len(phrases) == 1:
+        return match(phrases[0], heard)
+    words = heard.split()
+    first, rest = phrases[0], phrases[1:]
+    return max(min(match(first, " ".join(words[:i])), match_all(rest, " ".join(words[i:])))
+               for i in range(len(words) + 1))
+
+
 def check_phrase(audio_path, phrase: str) -> tuple[bool, str]:
     """Return (passed, transcript): did the speaker say `phrase`?"""
     heard = transcribe(audio_path)

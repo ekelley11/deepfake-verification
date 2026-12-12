@@ -10,6 +10,9 @@ Usage (from the repo root):
 Use the ORIGINAL recordings, not data/processed: see pipeline/detect.py for why.
 Record the fakes through the same mic as the real clips, or the comparison is unfair.
 
+Add --method multi_window to calibrate the whole-recording version instead of the original
+(then also set AASIST_METHOD = "multi_window" in pipeline/config.py).
+
 The threshold is set so at least 95% of real clips pass, and as many fakes as
 possible are rejected. Run it again whenever new recordings come in.
 """
@@ -26,12 +29,12 @@ AUDIO_EXTS = {".wav", ".flac", ".mp3", ".m4a", ".ogg"}
 REAL_PASS_RATE = 0.95
 
 
-def score_folder(folder: Path) -> dict[str, list[float]]:
+def score_folder(folder: Path, method: str = "original") -> dict[str, list[float]]:
     """Score every clip, grouped by the subfolder it is in."""
     groups: dict[str, list[float]] = {}
     for path in sorted(folder.rglob("*")):
         if path.suffix.lower() in AUDIO_EXTS:
-            value = detect.spoof_score(path)
+            value = detect.analyze(path, method).score
             groups.setdefault(path.parent.name, []).append(value)
             print(f"  {path.relative_to(folder)!s:40s} {value:8.2f}")
     if not groups:
@@ -49,15 +52,20 @@ def pick_threshold(real: list[float], fake: list[float]) -> float:
 
 
 def main() -> None:
-    if len(sys.argv) not in (2, 3):
+    method = "original"
+    if "--method" in sys.argv:
+        i = sys.argv.index("--method")
+        method = sys.argv[i + 1] if i + 1 < len(sys.argv) else ""
+        del sys.argv[i:i + 2]
+    if len(sys.argv) not in (2, 3) or method not in detect.METHODS:
         sys.exit(__doc__)
 
     print("Real clips")
-    real = score_folder(Path(sys.argv[1]))
+    real = score_folder(Path(sys.argv[1]), method)
     fake = {}
     if len(sys.argv) == 3:
         print("\nFake clips")
-        fake = score_folder(Path(sys.argv[2]))
+        fake = score_folder(Path(sys.argv[2]), method)
 
     all_real = sum(real.values(), [])
     all_fake = sum(fake.values(), [])
