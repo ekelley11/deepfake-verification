@@ -25,8 +25,8 @@ VERIFY_THRESHOLD = 0.45
 #   "multi_window"   AASIST, whole recording.    live people, so no threshold could catch them.
 DEEPFAKE_METHOD = "wav2vec2"
 # wav2vec2: 0 is the model's own line between "more likely fake" and "more likely real". It was
-# not tuned on our recordings. 4 uploaded clones scored -10.6 to -6.1, 6 played out loud -3.0 to
-# +2.0 (2 passed), and 67 of 68 live recordings +1.0 to +10.5 (the other: -2.4).
+# not tuned on our recordings. On our recordings it catches 7 of 9 uploaded clones and 5 of 7
+# played out loud, and passes 71 of 72 live people.
 # AASIST: set where about 95% of live recordings pass. It stops only very obvious fakes.
 SPOOF_THRESHOLDS = {"wav2vec2": 0.0, "original": -5.5, "multi_window": -5.5}
 SPOOF_THRESHOLD = SPOOF_THRESHOLDS[DEEPFAKE_METHOD]

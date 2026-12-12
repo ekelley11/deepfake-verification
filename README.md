@@ -154,15 +154,15 @@ A score at or above the threshold passes.
 
 ## Attack evaluation
 
-81 recordings made through the app on Dec 11 and 12. The replay model and its threshold never saw
+98 recordings made through the app on Dec 11 and 12. The replay model and its threshold never saw
 the recording being judged (cross-validation), and the deepfake threshold wasn't chosen from our
 recordings at all. Ranges are 95% confidence intervals.
 
 | Let in | Genuine | Impostors | Replays | AI clones, uploaded | AI clones, played out loud |
 |---|---|---|---|---|---|
-| Phrase + speaker + AASIST | 37 of 43 (73–93%) | 1 of 23 (1–21%) | 6 of 9 (35–88%) | 2 of 2 (34–100%) | 1 of 4 (5–70%) |
-| + replay check | 37 of 43 (73–93%) | 1 of 23 (1–21%) | **0 of 9 (0–30%)** | 2 of 2 (34–100%) | **0 of 4 (0–49%)** |
-| **+ wav2vec 2.0 instead of AASIST (the app now)** | 37 of 43 (73–93%) | 1 of 23 (1–21%) | 0 of 9 (0–30%) | **0 of 2 (0–66%)** | 0 of 4 (0–49%) |
+| Phrase + speaker + AASIST | 41 of 47 (75–94%) | 1 of 25 (1–20%) | 6 of 10 (31–83%) | 5 of 9 (27–81%) | 1 of 7 (3–51%) |
+| + replay check | 41 of 47 (75–94%) | 1 of 25 (1–20%) | **0 of 10 (0–28%)** | 5 of 9 (27–81%) | **0 of 7 (0–35%)** |
+| **+ wav2vec 2.0 instead of AASIST (the app now)** | 41 of 47 (75–94%) | 1 of 25 (1–20%) | 0 of 10 (0–28%) | **2 of 9 (6–55%)** | 0 of 7 (0–35%) |
 
 ![Logins let in by each setup](experiments/comparison/performance_comparison.png)
 
@@ -170,29 +170,29 @@ Full report: [`experiments/comparison/report.md`](experiments/comparison/report.
 with saved audio, judged by the current app: [`experiments/results.md`](experiments/results.md).
 
 **What was detected**
-- **AI clones** (XTTS-v2 and Chatterbox): the deepfake check refused all 6 attempts in this
-  comparison. It scored them −10.6 to −0.8, and 65 of 66 live recordings above +0.9.
-- **Four more clones tried afterwards** (Dec 12, 12:38–12:42 PM) were refused too. The deepfake check
-  caught both uploaded ones but neither of the two played out loud (+0.4 and +2.0). The phrase,
-  speaker and replay checks refused those. In total it has caught **4 of 4 uploaded clones and 4 of 6
-  played ones**, and the app as a whole has refused all 10.
-- **Replays** of the correct sentence: all 9 were refused by the replay check. Six of them passed
+- **AI clones** (XTTS-v2 and Chatterbox): the deepfake check caught 7 of 9 uploaded clones and 5 of 7
+  played out loud. The other checks refused the 2 played ones it missed. AASIST caught none of the 16.
+  71 of 72 live recordings pass the same check.
+- **Replays** of the correct sentence: all 10 were refused by the replay check. Six of them passed
   every other check.
-- **Impostors** (another member's real voice): 22 of 23 were refused.
+- **Impostors** (another member's real voice): 24 of 25 were refused.
 
 **What got through, and why**
-- **AI clones got through until we replaced the deepfake detector.** AASIST learned from fakes made
-  in 2019 or earlier and rated our clones *above* live people (AUC 0.24 and 0.31, where 0.5 is
+- **Two uploaded AI clones still get in** (Dec 12, 12:53 and 12:55 PM). They said the right sentence,
+  matched the voiceprint (0.55 and 0.66) and scored +4.7 and +1.2 on the deepfake check, so it took
+  them for real speech. An uploaded file never touches a loudspeaker, so the replay check can't help.
+- **More got through with the first deepfake detector.** AASIST learned from fakes made in 2019 or
+  earlier and rated our clones *above* live people on average (AUC 0.38 and 0.25, where 0.5 is
   guessing). No threshold could have fixed that, so we switched to a model trained on many more tools.
 - **Replays got through until we added a replay check.** A replay is a real voice, so a deepfake
-  detector lets it pass. The new one does too: 9 of 9.
+  detector lets it pass. The new one does too: 10 of 10.
 - **One impostor attempt was let in** (Dec 11, 6:55 PM). Its audio matches the claimed person's
   voiceprint (0.59), so it may be a genuine login with the wrong label. It is counted as an error here.
 - **Six genuine logins were refused:** three for the phrase, two for speaker match, and one by the
   deepfake check. One of the speaker mismatches scored only 0.09, so it may be mislabeled too.
 
 **Limits of this evaluation**
-- **Ten clone attempts is very few**, from two people and two tools.
+- **Sixteen clone attempts is very few**, from two people and two tools.
 - Playing a clone out loud hides some of its traces, so the deepfake check misses some of those. The
   replay check is the second line of defense.
 - All replays went into one laptop.

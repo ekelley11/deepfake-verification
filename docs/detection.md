@@ -193,24 +193,24 @@ missing, but it never shows "Access granted".
 
 ## 4. Results
 
-81 recordings made through the app on one laptop on Dec 11 and 12: 43 genuine, 23 impostor,
-9 replays, 2 AI clones uploaded and 4 AI clones played out loud. All five setups are tested on the
+98 recordings made through the app on one laptop on Dec 11 and 12: 47 genuine, 25 impostor,
+10 replays, 9 AI clones uploaded and 7 AI clones played out loud. All five setups are tested on the
 same recordings. Ranges are 95% confidence intervals.
 
 | Logins let in | Genuine | Impostors | Replays | Clones, uploaded | Clones, played |
 |---|---|---|---|---|---|
-| 1. Original AASIST | 37 of 43 (73–93%) | 1 of 23 (1–21%) | 6 of 9 (35–88%) | 2 of 2 (34–100%) | 1 of 4 (5–70%) |
-| 2. Multi-window AASIST | 37 of 43 (73–93%) | 1 of 23 (1–21%) | 6 of 9 (35–88%) | 2 of 2 (34–100%) | 1 of 4 (5–70%) |
-| 3. Original AASIST + replay | 37 of 43 (73–93%) | 1 of 23 (1–21%) | 0 of 9 (0–30%) | 2 of 2 (34–100%) | 0 of 4 (0–49%) |
-| 4. Multi-window AASIST + replay | 37 of 43 (73–93%) | 1 of 23 (1–21%) | 0 of 9 (0–30%) | 2 of 2 (34–100%) | 0 of 4 (0–49%) |
-| **5. wav2vec 2.0 + replay (the app)** | 37 of 43 (73–93%) | 1 of 23 (1–21%) | 0 of 9 (0–30%) | **0 of 2 (0–66%)** | 0 of 4 (0–49%) |
+| 1. Original AASIST | 41 of 47 (75–94%) | 1 of 25 (1–20%) | 6 of 10 (31–83%) | 5 of 9 (27–81%) | 1 of 7 (3–51%) |
+| 2. Multi-window AASIST | 41 of 47 (75–94%) | 1 of 25 (1–20%) | 6 of 10 (31–83%) | 5 of 9 (27–81%) | 1 of 7 (3–51%) |
+| 3. Original AASIST + replay | 41 of 47 (75–94%) | 1 of 25 (1–20%) | 0 of 10 (0–28%) | 5 of 9 (27–81%) | 0 of 7 (0–35%) |
+| 4. Multi-window AASIST + replay | 41 of 47 (75–94%) | 1 of 25 (1–20%) | 0 of 10 (0–28%) | 5 of 9 (27–81%) | 0 of 7 (0–35%) |
+| **5. wav2vec 2.0 + replay (the app)** | 41 of 47 (75–94%) | 1 of 25 (1–20%) | 0 of 10 (0–28%) | **2 of 9 (6–55%)** | 0 of 7 (0–35%) |
 
 The two deepfake detectors on their own, live people against each kind of clone:
 
 | Detector | AUC, uploaded clones | AUC, played clones | Clones it lets pass | Live people it refuses |
 |---|---|---|---|---|
-| AASIST | 0.24 | 0.31 | 6 of 6 | 3 of 66 |
-| wav2vec 2.0 | 1.00 | 0.99 | 0 of 6 | 1 of 66 |
+| AASIST | 0.38 | 0.25 | 16 of 16 | 4 of 72 |
+| wav2vec 2.0 | 0.99 | 0.98 | 4 of 16 | 1 of 72 |
 
 An AUC below 0.5 means the detector has it backwards: AASIST found our clones *more* real than us.
 
@@ -220,16 +220,13 @@ An AUC below 0.5 means the detector has it backwards: AASIST found our clones *m
 
 **What this shows**
 - Each part stops something the others miss: the replay check stops replays, and wav2vec 2.0 stops
-  clones that never touched a loudspeaker.
-- Switching to wav2vec 2.0 didn't refuse more genuine users: 37 of 43 either way. It adds about
-  1.3 seconds per login.
+  most clones that never touched a loudspeaker.
+- Switching to wav2vec 2.0 didn't refuse more genuine users: 41 of 47 get in either way. It adds
+  about 0.6 seconds per login on an idle laptop, and more when other programs are running.
 
 **What this does not show**
-- **That the app stops AI clones in general.** Two played clones tried later passed the deepfake check
-  (see the limitations). Six attempts, two people and two tools is very few.
-
-Leaving out every recording of the test speaker gives the same counts for the app. Setups 1 and 3
-let in one more genuine login (38 of 43).
+- **That the app stops AI clones in general.** It let in 2 of 9 uploaded clones. With so few attempts,
+  from two people and two tools, the true share could be anywhere from 6% to 55%.
 
 All numbers and charts: [`experiments/comparison/report.md`](../experiments/comparison/report.md)
 and [`by_speaker/report.md`](../experiments/comparison/by_speaker/report.md).
@@ -238,10 +235,10 @@ and [`by_speaker/report.md`](../experiments/comparison/by_speaker/report.md).
 
 ## 5. Known limitations
 
-- **Some played clones pass the deepfake check.** Playing and re-recording a clone hides some of its
-  traces. The four in the comparison scored −3.0 to −0.8, but two played afterwards scored +0.4 and
-  +2.0 and passed. The phrase, speaker and replay checks refused both. All four uploaded clones so
-  far scored −6.1 or lower. Trimming silence before scoring was tested and didn't help.
+- **Some clones pass the deepfake check.** Of 9 uploaded clones, 2 scored above the line (+4.7 and
+  +1.2) and got in. The other 7 scored −6.1 or lower. Of 7 played out loud, 2 passed (+2.0 and +0.4),
+  but the phrase, speaker and replay checks refused them. Playing and re-recording a clone hides some
+  of its traces. Raising the threshold enough to stop the +4.7 clone would also refuse live people.
 - **One genuine login scored −2.4** and would be refused. Trying again usually works: the same
   person scored +8.0 and +10.0 later that morning.
 - **New cloning tools** keep appearing, and no detector catches them all. On a hard public test
