@@ -197,3 +197,6 @@ detection/aasist/
 enrollments/
 experiments/audio/
 
+
+# Trained detectors (models/ at the repo root only)
+/models/

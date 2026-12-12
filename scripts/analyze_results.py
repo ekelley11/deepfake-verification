@@ -23,25 +23,30 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from pipeline.config import LOG_FILE, SPOOF_THRESHOLD, VERIFY_THRESHOLD  # noqa: E402
 
-TYPES = ["Genuine", "Impostor", "L1 Replay", "L2 AI clone"]
+TYPES = ["Genuine", "Impostor", "L1 Replay", "L2 AI clone", "L2 AI clone (played)"]
 # From this time on the app records the raw mic (browser noise suppression etc. off),
 # which shifts AASIST scores up by about 2, so the two recording paths are reported apart.
-RAW_MIC_SINCE = "2026-12-11T17:00"
+RAW_MIC_SINCE = "2026-12-11T14:51"  # when the raw-mic version was committed
 RENAME = {"Other": "Impostor"}  # older log rows used "Other" for impostors
-COLORS = {"Genuine": "#2a7a52", "Impostor": "#257de0", "L1 Replay": "#f47230", "L2 AI clone": "#6a4ce2"}
+COLORS = {"Genuine": "#2a7a52", "Impostor": "#257de0", "L1 Replay": "#f47230", "L2 AI clone": "#6a4ce2",
+          "L2 AI clone (played)": "#6a4ce2"}
 INK, INK_2, GRID, AXIS, GOLD = "#191919", "#666666", "#e7e7e7", "#c2c2c2", "#b8860b"
 
 
 def load_rows() -> list[dict]:
     rows = []
     for r in csv.DictReader(open(LOG_FILE, newline="")):
+        if not r["spoof_score"] or not r["verify_score"]:
+            continue  # a check crashed, so there is nothing to re-judge
         r["type"] = RENAME.get(r["attempt_type"], r["attempt_type"])
         r["spoof"] = float(r["spoof_score"])
         r["verify"] = float(r["verify_score"])
-        r["live_ok"] = r["liveness"] != "fail"  # "pending" rows predate the Whisper check
+        r["live_ok"] = r["liveness"] in ("pass", "pending")  # "pending" rows predate the Whisper check
         r["spoof_ok"] = r["spoof"] >= SPOOF_THRESHOLD
         r["verify_ok"] = r["verify"] >= VERIFY_THRESHOLD
-        r["accepted"] = r["live_ok"] and r["spoof_ok"] and r["verify_ok"]
+        # Blank for attempts from before the replay detector existed: not judged by it.
+        r["replay_ok"] = (r.get("replay_decision") or "pass") == "pass"
+        r["accepted"] = r["live_ok"] and r["spoof_ok"] and r["verify_ok"] and r["replay_ok"]
         r["raw_mic"] = r["time"] >= RAW_MIC_SINCE
         rows.append(r)
     return rows
@@ -50,7 +55,8 @@ def load_rows() -> list[dict]:
 def results_table(rows: list[dict]) -> str:
     sections = [
         f"Thresholds: speaker match >= {VERIFY_THRESHOLD:.2f}, AASIST bona fide >= {SPOOF_THRESHOLD:+.2f}, "
-        "liveness = Whisper heard the phrase (as logged at the time).\n"
+        "liveness = Whisper heard the phrase (as logged at the time). Attempts from before the replay check "
+        "existed are not judged by it; scripts/compare_pipelines.py tests all four checks on every recording.\n"
     ]
     for raw, title in ((True, "Raw mic (current app, since Dec 11)"),
                        (False, "Browser-filtered mic (Dec 6; AASIST scores ~2 lower, so the "
@@ -66,8 +72,8 @@ def type_table(rows: list[dict]) -> str:
     for r in rows:
         by_type[r["type"]].append(r)
     lines = [
-        "| Attempt | Tries | Accepted | Rejected | Caught by liveness | Caught by deepfake check | Caught by speaker match |",
-        "|---|---|---|---|---|---|---|",
+        "| Attempt | Tries | Accepted | Rejected | Caught by liveness | Caught by deepfake check | Caught by speaker match | Caught by replay check |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     for t in [t for t in TYPES if t in by_type] + [t for t in by_type if t not in TYPES]:
         rs = by_type[t]
@@ -77,8 +83,9 @@ def type_table(rows: list[dict]) -> str:
             caught["live"] += not r["live_ok"]
             caught["spoof"] += not r["spoof_ok"]
             caught["verify"] += not r["verify_ok"]
+            caught["replay"] += not r["replay_ok"]
         lines.append(
-            f"| {t} | {len(rs)} | {acc} | {len(rs) - acc} | {caught['live']} | {caught['spoof']} | {caught['verify']} |"
+            f"| {t} | {len(rs)} | {acc} | {len(rs) - acc} | {caught['live']} | {caught['spoof']} | {caught['verify']} | {caught['replay']} |"
         )
     lines.append("\nA rejected attempt can be caught by more than one check.")
     lines.append("\n| Attempt | Speaker match (min / median / max) | Deepfake score (min / median / max) |")

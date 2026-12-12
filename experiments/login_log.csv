@@ -75,3 +75,28 @@ time,claimed_user,attempt_type,phrase,transcript,liveness,spoof_score,verify_sco
 2026-12-11T17:29:50,wellborn,Impostor,The broken kangaroo counted eleven baskets in the forest.,The broken kangaroo counted 11 baskets in the forest.,pass,-3.3944,0.3108,REJECT
 2026-12-11T17:30:03,wellborn,Impostor,The famous rabbit counted five buttons in the forest.,the famous router counted five buttons in the force.,fail,-4.0844,0.3313,REJECT
 2026-12-11T17:30:43,roy,L1 Replay,The broken lizard carried seven bottles in the village.,The broken lizard carried seven bottles in the village.,pass,0.1418,0.459,ACCEPT
+2026-12-11T17:40:49,elijah,Genuine,The silver lizard borrowed three lemons in the market.,The silver lizard borrowed three lemons in the market.,pass,-2.7377,0.6066,REJECT
+2026-12-11T17:41:05,elijah,Genuine,The broken octopus discovered five pencils in the stadium.,The broken octopus discovered five pencils in the stadium.,pass,-3.6369,0.6174,REJECT
+2026-12-11T17:41:20,elijah,Genuine,The gentle buffalo discovered six lemons in the elevator.,The gentle buffalo discovered six lemons in the elevator.,pass,-2.6524,0.6519,REJECT
+2026-12-11T17:41:36,elijah,Genuine,The gentle elephant painted twelve blankets in the forest.,The gentle elephant painted 12 blankets in the forest.,pass,-3.1356,0.532,REJECT
+2026-12-11T17:41:56,wellborn,Genuine,The golden lizard discovered nine baskets in the airport.,The Golden Blizzard Discover 9 baskets in the airport.,fail,-3.032,0.6358,REJECT
+2026-12-11T17:42:08,wellborn,Genuine,The purple elephant counted twelve candles in the market.,The purple elephant counted 12 candles in the market.,pass,-4.8551,0.7227,REJECT
+2026-12-11T17:42:20,wellborn,Genuine,The friendly tiger discovered twenty buttons in the stadium.,The friendly tiger discovered 20 buttons in the stadium.,pass,-4.3137,0.6819,REJECT
+2026-12-11T17:42:32,wellborn,Genuine,The happy octopus discovered nine baskets in the library.,The happy octopus discovered nine baskets in the library.,pass,-3.3406,0.7618,REJECT
+2026-12-11T17:42:44,wellborn,Genuine,The friendly kangaroo discovered six lemons in the kitchen.,The friendly kangaroo discovered six lemons in the kitchen.,pass,-4.6289,0.7333,REJECT
+2026-12-11T17:43:23,roy,Impostor,The famous rabbit carried twelve hammers in the market.,The famous rabbit carried 12 hammers in the market.,pass,-2.3432,0.3257,REJECT
+2026-12-11T17:43:37,roy,Impostor,The happy crocodile discovered three sandwiches in the market.,The happy crocodile discovered three sandwiches in the market.,pass,-2.91,0.2832,REJECT
+2026-12-11T17:43:49,roy,Impostor,The purple kangaroo counted eleven candles in the market.,The purple kangaroo counted 11 candles in the market.,pass,-2.7443,0.2562,REJECT
+2026-12-11T17:44:30,roy,Impostor,The friendly dolphin discovered twelve umbrellas in the forest.,The friendly dolphin discovered 12 umbrellas in the forest.,pass,-3.9082,0.4344,REJECT
+2026-12-11T17:45:03,elijah,Genuine,The silver buffalo painted nine hammers in the kitchen.,The Silver Buffalo painted 9 hammers in the kitchen.,pass,-2.0399,0.6157,ACCEPT
+2026-12-11T17:45:16,elijah,Genuine,The silver kangaroo carried six balloons in the forest.,The Silver King of Reucarried six balloons in the forest.,fail,-0.6607,0.6219,REJECT
+2026-12-11T17:45:29,elijah,Genuine,The happy donkey returned twenty umbrellas in the stadium.,The Happy Donkey return 20 umbrellas in the stadium.,pass,-1.1968,0.7232,ACCEPT
+2026-12-11T17:46:15,elijah,L1 Replay,The silver kangaroo delivered nine pumpkins in the airport.,The Silver King Guru delivered nine pumpkins in the airport.,fail,-5.0063,0.4703,REJECT
+2026-12-11T17:46:51,lukas,Genuine,The broken octopus painted twelve blankets in the airport.,The broken octopus painted 12 blankets in the airport.,pass,-4.157,0.7931,REJECT
+2026-12-11T17:47:09,lukas,Genuine,The silver lizard counted seven pencils in the hospital.,The silver lizard counted seven pencils in the hospital.,pass,-3.6343,0.7662,REJECT
+2026-12-11T17:47:21,lukas,Genuine,The yellow donkey discovered nine candles in the stadium.,The yellow donkey discovered nine candles in the stadium.,pass,-4.0307,0.7342,REJECT
+2026-12-11T17:47:32,lukas,Genuine,The angry dolphin carried eleven umbrellas in the kitchen.,The angry dolphin carried 11 umbrellas in the kitchen.,pass,-4.1915,0.724,REJECT
+2026-12-11T17:47:45,lukas,Genuine,The friendly dolphin delivered twenty bottles in the stadium.,The friendly dolphin delivered 20 bottles in the stadium.,pass,-4.7762,0.6755,REJECT
+2026-12-11T17:48:02,elijah,Impostor,The happy elephant discovered seven baskets in the elevator.,The Happy Elephant Discovered 7 Baskets in the Elevator,pass,-6.9531,0.0985,REJECT
+2026-12-11T17:48:14,elijah,Impostor,The broken chicken collected three lemons in the garden.,The broken chicken collected three lemons in the garden.,pass,-4.0946,-0.0436,REJECT
+2026-12-11T17:49:09,lukas,L1 Replay,The hungry octopus collected five blankets in the forest.,The hungry octopus collected five blankets and therefores.,fail,-5.6683,0.5814,REJECT
