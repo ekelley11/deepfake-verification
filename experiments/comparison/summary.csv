@@ -1,0 +1,26 @@
+experiment,configuration,category,let_in,total,ci_low,ci_high,mean_seconds
+1,Original AASIST,genuine,41,47,0.7483,0.9402,1.248
+1,Original AASIST,impostor,1,25,0.0071,0.1954,1.248
+1,Original AASIST,ai_clone,5,9,0.2666,0.8112,1.248
+1,Original AASIST,replay,6,10,0.3127,0.8318,1.248
+1,Original AASIST,replay_ai,1,7,0.0257,0.5131,1.248
+2,Multi-window AASIST,genuine,41,47,0.7483,0.9402,1.4
+2,Multi-window AASIST,impostor,1,25,0.0071,0.1954,1.4
+2,Multi-window AASIST,ai_clone,5,9,0.2666,0.8112,1.4
+2,Multi-window AASIST,replay,6,10,0.3127,0.8318,1.4
+2,Multi-window AASIST,replay_ai,1,7,0.0257,0.5131,1.4
+3,Original AASIST + replay,genuine,41,47,0.7483,0.9402,1.26
+3,Original AASIST + replay,impostor,1,25,0.0071,0.1954,1.26
+3,Original AASIST + replay,ai_clone,5,9,0.2666,0.8112,1.26
+3,Original AASIST + replay,replay,0,10,0.0,0.2775,1.26
+3,Original AASIST + replay,replay_ai,0,7,0.0,0.3543,1.26
+4,Multi-window AASIST + replay,genuine,41,47,0.7483,0.9402,1.412
+4,Multi-window AASIST + replay,impostor,1,25,0.0071,0.1954,1.412
+4,Multi-window AASIST + replay,ai_clone,5,9,0.2666,0.8112,1.412
+4,Multi-window AASIST + replay,replay,0,10,0.0,0.2775,1.412
+4,Multi-window AASIST + replay,replay_ai,0,7,0.0,0.3543,1.412
+5,wav2vec 2.0 + replay,genuine,41,47,0.7483,0.9402,1.891
+5,wav2vec 2.0 + replay,impostor,1,25,0.0071,0.1954,1.891
+5,wav2vec 2.0 + replay,ai_clone,2,9,0.0632,0.5474,1.891
+5,wav2vec 2.0 + replay,replay,0,10,0.0,0.2775,1.891
+5,wav2vec 2.0 + replay,replay_ai,0,7,0.0,0.3543,1.891

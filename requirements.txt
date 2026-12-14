@@ -17,3 +17,8 @@ matplotlib==3.9.4
 gradio==5.14.0
 pydantic==2.10.6
 fastapi==0.115.12
+# Replay detector (already pulled in by librosa; listed because we import them directly)
+scikit-learn==1.9.1
+scipy==1.17.1
+# Tests: .venv\Scripts\python -m pytest
+pytest==8.3.4
